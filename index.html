@@ -108,6 +108,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .react.bad .pic img{border-color:var(--tom);box-shadow:0 0 0 4px #ffd0c8}
 .react.bad .pic{animation:jump .45s cubic-bezier(.3,1.6,.5,1) both,rage .5s .45s 2}
 @keyframes jump{from{transform:translateY(130%)}}
+.follow{display:grid;gap:10px}
+.soc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.soc a,.watch{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:3px solid var(--ink);border-radius:14px;font-weight:800;text-decoration:none;color:#fff;box-shadow:0 4px 0 var(--ink)}
+.soc a:focus-visible,.watch:focus-visible,.mini a:focus-visible{outline:3px solid var(--cob);outline-offset:3px}
+.soc a{font-size:14px;padding:0 6px;gap:5px;white-space:nowrap;overflow:hidden}
+.soc svg{width:17px;height:17px;flex:none}
+.soc .yt{background:#E62117}.soc .ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}.soc .fb{background:#1877F2}
+.watch{background:var(--ink);color:var(--wall);font-size:18px}
+.mini{display:flex;justify-content:center;gap:16px;margin:2px 0 0}
+.mini a{font-weight:800;font-size:14px;color:var(--ink)}
 @keyframes stk{from{transform:scale(0) rotate(-30deg)}}
 @keyframes rage{25%{transform:translateX(-6px) rotate(-4deg)}75%{transform:translateX(6px) rotate(4deg)}}
 .tier{text-align:center;border-radius:18px;padding:10px;color:#fff;font:400 clamp(30px,9vw,42px)/1.1 Lalezar,Tajawal,sans-serif;border:3px solid var(--ink)}
@@ -197,6 +207,16 @@ const TIERS = [
 ];
 const tierOf = () => st.hearts === 3 && st.score >= 90 ? 2 : (st.score < 50 || st.hearts <= 1) ? 0 : 1;
 
+const GAME_URL = 'https://cinimixi1-cpu.github.io/abou-l-micho-game/';
+const SOCIAL = [
+  ['yt', 'YouTube', 'https://youtube.com/@aboulmicho', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#E62117"/></svg>'],
+  ['ig', 'Instagram', 'https://www.instagram.com/abou.l.micho', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"/></svg>'],
+  ['fb', 'Facebook', 'https://www.facebook.com/share/1KLdVxCgVJ/', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v7h4v-7h3l1-4h-4V8.6c0-.4.3-.6.6-.6z" fill="#fff"/></svg>'],
+];
+const follow = () => `<div class="card follow"><p class="sub">تابع عيلة أبو الميشو 👇</p>
+  <div class="soc">${SOCIAL.map(([c, n, u, i]) => `<a class="${c}" href="${u}" target="_blank" rel="noopener">${i}${n}</a>`).join('')}</div>
+  <a class="watch" href="${SOCIAL[0][2]}" target="_blank" rel="noopener">▶️ شوف حلقات أبو الميشو</a></div>`;
+const miniLinks = () => `<p class="mini">${SOCIAL.map(([c, n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p>`;
 /* ---------- helpers ---------- */
 const bar = () => {
   $('#hearts').textContent = '❤️'.repeat(Math.max(0, st.hearts)) + '🤍'.repeat(3 - Math.max(0, st.hearts));
@@ -249,7 +269,7 @@ const screens = {
       <div class="family">${body('mimi')}${body('mishou')}${body('um')}${body('abu')}</div>
       <p class="big">كشف النصّاب</p>
       <p class="sub">إنت هلّق محل الميشو. وصلته رسالة من رفيقته… بس هيّ فعلاً رفيقته؟</p>
-      <p class="note">كل قرار إلو نتيجة. عندك ٣ قلوب ❤️</p></div>` + btns([['يلّا نلعب', 'main']]), [() => go('intro')]);
+      <p class="note">كل قرار إلو نتيجة. عندك ٣ قلوب ❤️</p></div>` + btns([['يلّا نلعب', 'main']]) + miniLinks(), [() => go('intro')]);
   },
   intro() {
     const last = st.i === INTRO.length - 1;
@@ -369,15 +389,15 @@ const screens = {
   end() {
     clearReacts();
     const t = tierOf(), T = TIERS[t];
-    const share = T.share(AR(st.score));
+    const share = T.share(AR(st.score)) + '\n🎮 ' + GAME_URL;
     show(`<div class="card"><p class="stars">${'⭐'.repeat(T.stars)}${'☆'.repeat(3 - T.stars)}</p>
       <div class="tier t${t}">${T.name}</div>
       ${T.stamp ? `<div class="stampbox">${body('abu', 'angry')}<div class="stamp">📵 ممنوع من الإنترنت</div></div>` : ''}
       <p class="sub" style="margin-top:10px">وعي العيلة: ${AR(st.score)} من ${AR(110)}</p><div class="meter"><i style="width:${Math.min(100, st.score / 110 * 100)}%"></i></div></div>` +
       T.lines.map(([k, e, l]) => talk(k, e, l)).join('') +
-      `<p class="sub">بطاقاتك (${AR(st.cards.length)} من ${AR(3)})</p>` + [0, 1, 2].map(n => st.cards.includes(n) ? info(n) : '').join('') +
       btns([['📋 انسخ نتيجتك وتحدّى رفقاتك', 'alt'], ['العب من جديد', 'main']]) +
-      `<p class="note" id="copied">المرحلة ٢ قريباً 👀</p>`,
+      `<p class="note" id="copied">المرحلة ٢ قريباً 👀</p>` + follow() +
+      `<p class="sub">بطاقاتك (${AR(st.cards.length)} من ${AR(3)})</p>` + [0, 1, 2].map(n => st.cards.includes(n) ? info(n) : '').join(''),
       [async () => {
         try { await navigator.clipboard.writeText(share); $('#copied').textContent = 'انسخت ✅ الصقها بالقروب'; }
         catch { $('#copied').textContent = share; }
