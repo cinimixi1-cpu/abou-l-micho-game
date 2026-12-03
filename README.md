@@ -1,1 +1,7 @@
-# abou-l-micho-game
+# Abou l micho game
+
+لعبة توعية من عالم أبو الميشو: كل مرحلة مبنية على حلقة.
+
+- **v0.1** — المرحلة ١: «صوّتلي بالمسابقة» (نصب الإنستغرام)
+
+The whole game is `index.html` (no build step). It is served with GitHub Pages.
