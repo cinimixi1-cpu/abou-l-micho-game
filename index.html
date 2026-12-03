@@ -99,7 +99,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .meter{height:20px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cob),var(--ok))}
 </style>
-
+<style>
+.react{position:fixed;inset-inline-start:max(12px,calc(50% - 268px));bottom:18px;z-index:20;display:flex;align-items:flex-end;gap:8px;max-width:min(520px,calc(100% - 24px));pointer-events:auto}
+.react .pic{position:relative;flex:none;animation:jump .45s cubic-bezier(.3,1.6,.5,1) both}
+.react .pic img{width:92px;height:92px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);display:block;object-fit:cover}
+.react .stk{position:absolute;top:-10px;inset-inline-end:-12px;font-size:34px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));animation:stk .5s .15s ease-out both}
+.react .say{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:800;box-shadow:0 5px 0 var(--ink);animation:pop .3s .1s ease-out both}
+.react.bad .pic img{border-color:var(--tom);box-shadow:0 0 0 4px #ffd0c8}
+.react.bad .pic{animation:jump .45s cubic-bezier(.3,1.6,.5,1) both,rage .5s .45s 2}
+@keyframes jump{from{transform:translateY(130%)}}
+@keyframes stk{from{transform:scale(0) rotate(-30deg)}}
+@keyframes rage{25%{transform:translateX(-6px) rotate(-4deg)}75%{transform:translateX(6px) rotate(4deg)}}
+.tier{text-align:center;border-radius:18px;padding:10px;color:#fff;font:400 clamp(30px,9vw,42px)/1.1 Lalezar,Tajawal,sans-serif;border:3px solid var(--ink)}
+.tier.t0{background:var(--tom)}.tier.t1{background:#7A6A55}.tier.t2{background:var(--ok)}
+.stampbox{position:relative;display:flex;justify-content:center;padding-top:8px}
+.stampbox img{height:clamp(200px,52vw,260px);width:auto}
+.stamp{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);border:6px solid #D0021B;color:#D0021B;background:rgba(255,248,230,.85);border-radius:14px;padding:6px 16px;font:400 clamp(26px,8vw,38px)/1.1 Lalezar,Tajawal,sans-serif;white-space:nowrap;animation:slam .5s .4s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes slam{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}}
+</style>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -109,32 +126,30 @@ const S0 = () => ({ step: 'title', i: 0, hearts: 3, score: 0, cards: [], found: 
 let st = S0();
 let timer = null;
 
-/* ---------- faces (simple v0.1 placeholders) ---------- */
-const SKIN = '#F2C39B', INK = '#1B1712';
-const head = extra => `<circle cx="50" cy="56" r="29" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
-  <circle cx="21" cy="58" r="6" fill="${SKIN}" stroke="${INK}" stroke-width="3"/><circle cx="79" cy="58" r="6" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
-  <circle cx="40" cy="54" r="3.6" fill="${INK}"/><circle cx="60" cy="54" r="3.6" fill="${INK}"/>
-  <circle cx="34" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/><circle cx="66" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/>${extra}`;
-const FACES = {
-  reem: `<path d="M18 50 Q14 90 30 92 L70 92 Q86 90 82 50 Q80 20 50 20 Q20 20 18 50Z" fill="#8A4B2A"/>` +
-    head(`<path d="M24 48 Q30 26 52 26 Q72 26 76 46 Q60 34 40 38 Q30 40 24 48Z" fill="#8A4B2A"/>
-    <path d="M42 70 Q50 76 58 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`)
-};
+/* ---------- characters ---------- */
 const NAMES = { abu: 'أبو الميشو', um: 'أم الميشو', mishou: 'الميشو', mimi: 'ميمي', reem: 'ريم' };
-const REAL = ['abu', 'um', 'mishou', 'mimi'];
-const face = k => REAL.includes(k)
-  ? `<img class="av" src="img/${k}-head.webp" alt="${NAMES[k]}" width="240" height="240">`
-  : `<svg viewBox="0 0 100 100" role="img" aria-label="${NAMES[k]}">${FACES[k]}</svg>`;
-const body = k => `<img class="${k}" src="img/${k}.webp" alt="${NAMES[k]}">`;
+const INK = '#1B1712', SKIN = '#F2C39B';
+const REEM = `<svg viewBox="0 0 100 100" role="img" aria-label="ريم"><path d="M18 50 Q14 90 30 92 L70 92 Q86 90 82 50 Q80 20 50 20 Q20 20 18 50Z" fill="#8A4B2A"/>
+  <circle cx="50" cy="56" r="29" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
+  <path d="M24 48 Q30 26 52 26 Q72 26 76 46 Q60 34 40 38 Q30 40 24 48Z" fill="#8A4B2A"/>
+  <circle cx="40" cy="54" r="3.6" fill="${INK}"/><circle cx="60" cy="54" r="3.6" fill="${INK}"/>
+  <circle cx="34" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/><circle cx="66" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/>
+  <path d="M42 70 Q50 76 58 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></svg>`;
+const head = (k, e = 'neutral') => `img/h/${k}-${e}.webp`;
+const face = (k, e = 'neutral') => k === 'reem' ? REEM
+  : `<img class="av" src="${head(k, e)}" alt="${NAMES[k]}" width="220" height="220">`;
+const body = (k, e = 'laugh') => `<img class="${k}" src="img/b/${k}-${e}.webp" alt="${NAMES[k]}">`;
+// warm the cache so expressions swap instantly
+['abu', 'um', 'mishou', 'mimi'].forEach(k => ['laugh', 'angry', 'surp', 'proud', 'sly', 'disgust', 'awkward', 'talkm', 'sad'].forEach(e => { const i = new Image(); i.src = head(k, e); }));
 
 /* ---------- content ---------- */
 const INTRO = [
-  ['mishou', 'يا عمّي شو هالحظ! بعتتلي ريم، رفيقتي بالجامعة، عالإنستا 😍'],
-  ['mimi', 'ريم؟ يلي ما بتسلّم عليك بالجامعة؟ شو بدها؟'],
-  ['mishou', 'مشتركة بمسابقة وبدها صوتي. يعني أنا مهم بحياتها.'],
-  ['um', 'صوّتلها يا ابني، ما تخلّي البنت تنحرج قدّام رفقاتها.'],
-  ['abu', 'أنا ما بصوّت لحدا… إلا للمنتخب، وبس يربح.'],
-  ['mimi', 'استنّى يا ميشو… قبل ما تكبس على شي، خلّيني شوف.'],
+  ['mishou', 'laugh', 'يا عمّي شو هالحظ! بعتتلي ريم، رفيقتي بالجامعة، عالإنستا 😍'],
+  ['mimi', 'sly', 'ريم؟ يلي ما بتسلّم عليك بالجامعة؟ شو بدها؟'],
+  ['mishou', 'proud', 'مشتركة بمسابقة وبدها صوتي. يعني أنا مهم بحياتها.'],
+  ['um', 'talkm', 'صوّتلها يا ابني، ما تخلّي البنت تنحرج قدّام رفقاتها.'],
+  ['abu', 'awkward', 'أنا ما بصوّت لحدا… إلا للمنتخب، وبس يربح.'],
+  ['mimi', 'talkm', 'استنّى يا ميشو… قبل ما تكبس على شي، خلّيني شوف.'],
 ];
 const HUNT = [
   ['هاي كيفك 😍', 0],
@@ -145,13 +160,14 @@ const HUNT = [
   ['وما تقول لحدا 🙈', 1, 'السرّية: لحتى ما حدا ينبّهك'],
   ['إنت أحلى صاحب 🥰', 0],
 ];
+// [text, correct, reaction when picked]
 const PROTECT = [
   ['شغّل التحقّق بخطوتين عحسابك', 1],
   ['خبّر رفقاتك إنو حساب ريم مسروق', 1],
   ['بلّغ عالحساب المسروق', 1],
-  ['غيّر كلمة السر لـ 123456 لأنها سهلة تتذكّرها', 0],
-  ['ابعت الكود بس لرفقاتك المقرّبين', 0],
-  ['امحي الإنستا وروح نام', 0],
+  ['غيّر كلمة السر لـ 123456 لأنها سهلة تتذكّرها', 0, ['mimi', 'disgust', '🤦‍♀️', '123456؟! هيدي مش كلمة سر، هيدي دعوة عالعشا.']],
+  ['ابعت الكود بس لرفقاتك المقرّبين', 0, ['um', 'angry', '💢', 'ولا لأقرب الناس! الكود ما بينعطى لحدا.']],
+  ['امحي الإنستا وروح نام', 0, ['abu', 'sly', '😴', 'حلّ عبقري… بس بكرا بترجع بتنزّله.']],
 ];
 const CARDS = [
   { t: 'النصّاب بيلبس وجّ رفيقك', b: 'رسالة «صوّتلي» بتجي عادةً من حساب بتعرفه: يا حساب حقيقي انسرق قبلك، يا حساب مزيّف بصوره.',
@@ -161,18 +177,37 @@ const CARDS = [
   { t: 'الدور جايي على رفقاتك', b: 'بس ياخد الحساب، بيبعت نفس الرسالة لكل الناس يلي عندك، وهيك بتكبر السلسلة.',
     s: 'CERT.rs: Be careful with social media contests', u: 'https://cert.rs/en/obavestenje/1206-Oprezno-sa-takmi%C4%8Denjima-na-dru%C5%A1tvenim-mre%C5%BEama.html' },
 ];
+const TIERS = [
+  { name: 'صيدة سهلة 🐟', stars: 1, stamp: true, lines: [
+      ['um', 'sad', 'يا تقبرني، النصّاب بعتلك رسالة شكر.'],
+      ['mimi', 'sly', 'لو المسابقة على مين بينضحك عليه أسرع، كنت ربحت المرتبة الأولى.'],
+      ['mishou', 'awkward', 'خلص، بعيد اللعبة… بس قبل، حدا بيعرف شو كانت كلمة السر تبعي؟'],
+      ['abu', 'angry', 'من اليوم ورايح، التلفون بينام بغرفتي. والواي فاي بس للضيوف.'] ],
+    share: s => `طلعت «صيدة سهلة 🐟» بلعبة أبو الميشو وجبت ${s} نقطة وعي… جرّب إنت وما تفضحني 😅` },
+  { name: 'نص نص 😐', stars: 2, lines: [
+      ['mimi', 'talkm', 'كشفت شي وفاتك شي، والنصّاب ما بيحتاج أكتر من غلطة وحدة.'],
+      ['mishou', 'sly', 'المهم إنو ما بعتّ كلمة السر… بعتّ بس نصّها.'],
+      ['abu', 'awkward', 'متل علامات المدرسة، لا بتفرّح ولا بتزعّل.'] ],
+    share: s => `جبت «نص نص 😐» بلعبة أبو الميشو، ${s} نقطة وعي. فيك تعمل أحسن مني؟` },
+  { name: 'ما بينضحك عليك 😎', stars: 3, lines: [
+      ['mimi', 'proud', 'أوكي، بعترف إنك أذكى مني اليوم… بس اليوم.'],
+      ['um', 'laugh', 'الله يحميك، بدّي حطّك حارس عتلفوني.'],
+      ['abu', 'laugh', 'يعني ما في مسابقة؟ … طيب مين بدّو يصوّتلي إنّي أحلى بيّ بالحارة؟'] ],
+    share: s => `أنا «ما بينضحك عليّ 😎» بلعبة أبو الميشو: ${s} نقطة وعي ⭐⭐⭐ قدّك؟` },
+];
+const tierOf = () => st.hearts === 3 && st.score >= 90 ? 2 : (st.score < 50 || st.hearts <= 1) ? 0 : 1;
 
 /* ---------- helpers ---------- */
 const bar = () => {
-  $('#hearts').textContent = '❤️'.repeat(st.hearts) + '🤍'.repeat(3 - st.hearts);
+  $('#hearts').textContent = '❤️'.repeat(Math.max(0, st.hearts)) + '🤍'.repeat(3 - Math.max(0, st.hearts));
   $('#pts').textContent = AR(st.score) + ' وعي';
 };
-const talk = (k, text) => `<div class="talk">${face(k)}<div class="bubble"><span class="who">${NAMES[k]}</span>${text}</div></div>`;
+const talk = (k, e, text) => `<div class="talk">${face(k, e)}<div class="bubble"><span class="who">${NAMES[k]}</span>${text}</div></div>`;
 const phone = (inner, sub = 'reem.design__') => `<div class="phone"><div class="screen">
   <div class="status"><span>9:41</span><span>📶 🔋</span></div>
   <div class="chathead">${face('reem')}<div><b>ريم</b><br><span>${sub}</span></div></div>
   ${inner}</div></div>`;
-const btns = list => `<div class="choices">${list.map((b, i) => `<button class="btn ${b[2] || ''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
+const btns = list => `<div class="choices">${list.map((b, i) => `<button class="btn ${b[1] || ''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
 const show = (html, actions = []) => {
   stage.innerHTML = html;
   stage.scrollTop = 0;
@@ -184,8 +219,28 @@ const gain = n => { st.score = Math.max(0, st.score + n); };
 const card = n => { if (!st.cards.includes(n)) st.cards.push(n); };
 const lose = () => { st.hearts -= 1; };
 const msg = (who, html) => `<div class="m ${who}">${html}</div>`;
+const retry = to => btns(st.hearts > 0 ? [['ارجع وجرّب مرة تانية', 'main']] : [['خلصت القلوب… من الأول', 'main']]);
+const retryGo = to => () => st.hearts > 0 ? go(to) : go('title', S0());
 const DM1 = msg('them', 'هاي 😍 كيفك؟ عم شارك بمسابقة سفيرات لبرنامج مؤثّرين، بليز صوّتلي؟ 🙏') +
             msg('them', '<span class="link">insta-vote-award.com/reem</span>');
+
+/* ---------- reaction stickers ---------- */
+let rq = [], rBusy = false, rTimer = null;
+function react(k, e, sticker, text, bad = false) { rq.push([k, e, sticker, text, bad]); if (!rBusy) nextReact(); }
+function nextReact() {
+  const old = document.querySelector('.react'); if (old) old.remove();
+  const r = rq.shift(); if (!r) { rBusy = false; return; }
+  rBusy = true;
+  const [k, e, sticker, text, bad] = r;
+  const el = document.createElement('div');
+  el.className = 'react' + (bad ? ' bad' : '');
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="pic"><img src="${head(k, e)}" alt="${NAMES[k]}"><span class="stk">${sticker}</span></div><div class="say">${text}</div>`;
+  el.addEventListener('click', () => { clearTimeout(rTimer); nextReact(); });
+  document.body.appendChild(el);
+  rTimer = setTimeout(nextReact, 2600);
+}
+const clearReacts = () => { rq = []; clearTimeout(rTimer); const o = document.querySelector('.react'); if (o) o.remove(); rBusy = false; };
 
 /* ---------- screens ---------- */
 const screens = {
@@ -194,12 +249,11 @@ const screens = {
       <div class="family">${body('mimi')}${body('mishou')}${body('um')}${body('abu')}</div>
       <p class="big">كشف النصّاب</p>
       <p class="sub">إنت هلّق محل الميشو. وصلته رسالة من رفيقته… بس هيّ فعلاً رفيقته؟</p>
-      <p class="note">كل قرار إلو نتيجة. عندك ٣ قلوب ❤️</p></div>` + btns([['يلّا نلعب', , 'main']]), [() => go('intro')]);
+      <p class="note">كل قرار إلو نتيجة. عندك ٣ قلوب ❤️</p></div>` + btns([['يلّا نلعب', 'main']]), [() => go('intro')]);
   },
   intro() {
-    const [k, t] = INTRO[st.i];
     const last = st.i === INTRO.length - 1;
-    show(INTRO.slice(0, st.i + 1).map(([a, b]) => talk(a, b)).join('') + btns([[last ? 'شوف الرسالة 📱' : 'كمّل', , last ? 'main' : '']]),
+    show(INTRO.slice(0, st.i + 1).map(([k, e, t]) => talk(k, e, t)).join('') + btns([[last ? 'شوف الرسالة 📱' : 'كمّل', last ? 'main' : '']]),
       [() => { if (last) go('dm1'); else { st.i++; render(); } }]);
     stage.scrollTop = stage.scrollHeight;
   },
@@ -209,28 +263,32 @@ const screens = {
       ['مبروك! بس أي مسابقة هيدي؟ 🤔'],
       ['رح اتّصل فيكي عالتلفون نحكي 📞'],
     ]), [
-      () => { lose(); go('failLink'); },
-      () => { gain(10); go('dm2'); },
-      () => { gain(20); go('dm2', { called: true }); },
+      () => { lose(); go('failLink'); react('um', 'angry', '💢', 'شو عم تكبس عكل شي بتشوفو؟! إصبعك بدّو ربطة!', true); },
+      () => { gain(10); go('dm2'); react('mimi', 'proud', '⭐', 'إيه هيك! سؤال بمحلّه.'); },
+      () => { gain(20); go('dm2', { called: true }); react('abu', 'laugh', '😎', 'طالع لبيّك! تلفون أحسن من ألف رسالة.'); },
     ]);
   },
   failLink() {
     show(phone(`<div class="fake"><b>سجّل دخولك لتصوّت لريم 🏆</b>
         <input aria-label="اسم المستخدم" value="mishou.official" readonly><input aria-label="كلمة السر" value="••••••••" readonly></div>`, 'insta-vote-award.com') +
       `<div class="alarm">🚨 هيدي صفحة مزيّفة! يلي بيكتب كلمة السر هون، عم يعطيها للنصّاب بإيدو.</div>` +
-      talk('mimi', 'شفت؟ الرابط شكله إنستغرام، بس مش إنستغرام. أي صفحة بتطلب كلمة السر لتصوّت، سكّرها فوراً.') +
-      btns(st.hearts > 0 ? [['ارجع وجرّب مرة تانية', , 'main']] : [['خلصت القلوب… من الأول', , 'main']]),
-      [() => st.hearts > 0 ? go('dm1') : go('title', S0())]);
+      talk('mimi', 'talkm', 'شفت؟ الرابط شكله إنستغرام، بس مش إنستغرام. أي صفحة بتطلب كلمة السر لتصوّت، سكّرها فوراً.') +
+      retry(), [retryGo('dm1')]);
   },
   dm2() {
     const pre = st.called ? msg('me', 'رنّيت عليكي، ما رديتي 🤷‍♂️') : msg('me', 'مبروك! أي مسابقة هيدي؟');
     show(phone(`<div class="msgs">${DM1}${pre}${msg('them', 'مسابقة سفيرات لعرض أزياء 💃 بس بسرعة بليز، التصويت بيسكّر بعد ساعة! وما تقول لحدا 🙈')}</div>`) +
-      talk('mimi', 'وقّف! بهالرسائل في علامات بتفضح النصّاب. تعا نلقطها.') +
-      btns([['يلّا اكشف العلامات 🔍', , 'main']]), [() => go('hunt', { found: [], miss: 0 })]);
+      talk('mimi', 'sly', 'وقّف! بهالرسائل في علامات بتفضح النصّاب. تعا نلقطها.') +
+      btns([['يلّا اكشف العلامات 🔍', 'main']]), [() => go('hunt', { found: [] })]);
   },
   hunt() {
-    let left = 25;
-    const done = () => { clearInterval(timer); timer = null; card(0); go('huntDone'); };
+    let left = 25, lastMiss = 0;
+    const done = () => {
+      clearInterval(timer); timer = null; card(0);
+      if (st.found.length < 4) react('mishou', 'awkward', '😅', 'النصّاب لحّق يشرب قهوة وإنت بعدك عم تقرا.', true);
+      else react('mimi', 'proud', '🦅', 'عين صقر! ولا علامة فلتت.');
+      go('huntDone');
+    };
     show(`<div class="card"><p class="sub">كبس على كل جملة مشبوهة قبل ما يخلص الوقت ⏱</p>
       <div class="timer"><i id="tbar" style="width:100%"></i></div>
       <p id="hcount" class="note">لقيت ${AR(0)} من ${AR(4)}</p>
@@ -243,9 +301,10 @@ const screens = {
         el.classList.add('hit'); st.found.push(+el.dataset.h); gain(10); bar();
         $('#tips').insertAdjacentHTML('beforeend', `<li>✔ ${h[2]}</li>`);
         $('#hcount').textContent = `لقيت ${AR(st.found.length)} من ${AR(4)}`;
-        if (st.found.length === 4) setTimeout(done, 900);
+        if (st.found.length === 4) setTimeout(done, 700);
       } else {
         el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); left = Math.max(0, left - 3);
+        if (Date.now() - lastMiss > 3000) { lastMiss = Date.now(); react('mimi', 'disgust', '🤦‍♀️', 'لا يا حبيبي، هيدي جملة عادية!', true); }
       }
     }));
     clearInterval(timer);
@@ -257,9 +316,9 @@ const screens = {
   },
   huntDone() {
     const n = st.found.length;
-    show(`<div class="card"><p class="big">${AR(n)} / ${AR(4)}</p><p class="sub">${n === 4 ? 'عين صقر! 🦅' : 'مش بطّال… بس النصّاب أسرع منك 😅'}</p>
+    show(`<div class="card"><p class="big">${AR(n)} / ${AR(4)}</p><p class="sub">${n === 4 ? 'ما فاتك شي 👌' : 'فاتك شي… النصّاب بيعتمد على هيك'}</p>
       <ul class="tips">${HUNT.filter(h => h[1]).map(h => `<li>${h[2]}</li>`).join('')}</ul></div>` +
-      info(0) + btns([['كمّل 📱', , 'main']]), [() => go('code')]);
+      info(0) + btns([['كمّل 📱', 'main']]), [() => go('code')]);
   },
   code() {
     show(phone(`<div class="sms">💬 <b>رمز التحقّق: 482 913</b><br>ما تشارك هالرمز مع حدا.</div>
@@ -268,36 +327,38 @@ const screens = {
       ['ما ببعت شي، وبعمل بلوك'],
       ['بتّصل بريم عرقمها يلي بعرفه 📞'],
     ]), [
-      () => { lose(); go('failCode'); },
-      () => { gain(10); go('verify'); },
-      () => { gain(20); go('verify'); },
+      () => { lose(); go('failCode'); react('abu', 'angry', '😤', 'بعتّ الكود؟! كمّل، ابعتلهن مفتاح البيت كمان!', true); },
+      () => { gain(10); go('verify'); react('mimi', 'proud', '👍', 'برافو، ولا حرف.'); },
+      () => { gain(20); go('verify'); react('um', 'laugh', '💚', 'الله يحميك يا ابني، هيك بيعملوا الشاطرين.'); },
     ]);
   },
   failCode() {
     card(1);
     show(`<div class="alarm">⏱ بعد ٣٠ ثانية: الإيميل يلي عحسابك تغيّر… كلمة السر ما عادت تزبط… ورفقاتك عم يوصلهن «صوّتلي» منك 😱</div>` +
-      talk('mishou', 'شو؟! أنا صرت النصّاب؟') + info(1) +
-      btns(st.hearts > 0 ? [['ارجع وجرّب مرة تانية', , 'main']] : [['خلصت القلوب… من الأول', , 'main']]),
-      [() => st.hearts > 0 ? go('code') : go('title', S0())]);
+      talk('mishou', 'surp', 'شو؟! أنا صرت النصّاب؟') + info(1) + retry(), [retryGo('code')]);
   },
   verify() {
     card(1);
     show(`<div class="phone"><div class="screen" style="align-items:center;justify-content:center;gap:10px;padding:20px;background:#1E2A44;color:#fff">
       <div style="width:110px">${face('reem')}</div><b style="font-size:22px">ريم 📞</b><span style="opacity:.8">عالخط…</span></div></div>` +
-      talk('reem', 'شو؟ أنا ما بعتلك شي! حسابي انسرق مبارح، وعم بحاول رجّعه 😭') +
-      info(1) + btns([['شو لازم أعمل هلّق؟', , 'main']]), [() => go('protect', { picks: [] })]);
+      talk('reem', '', 'شو؟ أنا ما بعتلك شي! حسابي انسرق مبارح، وعم بحاول رجّعه 😭') +
+      talk('mishou', 'surp', 'يعني كنت عم إحكي مع النصّاب كل هالوقت؟!') +
+      info(1) + btns([['شو لازم أعمل هلّق؟', 'main']]), [() => go('protect', { picks: [] })]);
   },
   protect() {
     show(`<div class="card"><p class="sub">اختار ٣ خطوات صح لتحمي حالك ورفقاتك 🛡</p>
-      <div class="chips">${PROTECT.map((p, i) => `<button class="chip" data-p="${i}" aria-pressed="${st.picks.includes(i)}">${p[0]}</button>`).join('')}</div></div>` +
-      btns([['أكّد اختياري', , 'main']]), [() => {
+      <div class="chips">${PROTECT.map((p, i) => `<button class="chip" data-p="${i}" aria-pressed="${st.picks.includes(i)}">${p[0]}</button>`).join('')}</div>
+      <p class="note" id="pnote">اختار ٣</p></div>` +
+      btns([['أكّد اختياري', 'main']]), [() => {
         if (st.picks.length !== 3) { $('#pnote').textContent = 'اختار ٣ بالضبط'; return; }
-        st.picks.forEach(i => gain(PROTECT[i][1] ? 10 : -5));
-        stage.querySelectorAll('.chip').forEach(c => c.classList.add(PROTECT[+c.dataset.p][1] ? 'good' : (st.picks.includes(+c.dataset.p) ? 'bad' : 'x')));
+        let right = 0;
+        st.picks.forEach(i => { const p = PROTECT[i]; if (p[1]) { right++; gain(10); } else { gain(-5); const [k, e, sk, t] = p[2]; react(k, e, sk, t, true); } });
+        if (right === 3) react('mimi', 'proud', '⭐', 'تلاتة من تلاتة! صرت أستاذ.');
+        stage.querySelectorAll('.chip').forEach(c => { const i = +c.dataset.p; c.disabled = true; c.classList.add(PROTECT[i][1] ? 'good' : (st.picks.includes(i) ? 'bad' : 'x')); });
+        stage.querySelector('.choices').innerHTML = '';
         card(2); bar();
-        setTimeout(() => go('end'), 1400);
+        setTimeout(() => go('end'), right === 3 ? 2200 : 2200 + 2600 * (3 - right));
       }]);
-    stage.insertAdjacentHTML('beforeend', '<p class="note" id="pnote">اختار ٣</p>');
     stage.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
       const i = +c.dataset.p;
       st.picks = st.picks.includes(i) ? st.picks.filter(x => x !== i) : st.picks.concat(i).slice(-3);
@@ -306,15 +367,16 @@ const screens = {
     }));
   },
   end() {
-    const stars = st.hearts === 3 && st.score >= 100 ? 3 : st.hearts >= 2 ? 2 : 1;
-    const share = `كشفت نصّاب «صوّتلي بالمسابقة» بلعبة أبو الميشو 😎 وجبت ${'⭐'.repeat(stars)} و${AR(st.score)} نقطة وعي. قدّك؟`;
-    show(`<div class="card"><p class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
-      <p class="big" style="font-size:36px">خلصت المرحلة!</p>
-      <p class="sub">وعي العيلة</p><div class="meter"><i style="width:${Math.min(100, st.score / 130 * 100)}%"></i></div></div>` +
-      talk('mimi', 'يعني القاعدة: لا رابط، لا كود، ولا سرّية. وإذا شكّيت، اتّصل بالشخص نفسه.') +
-      talk('abu', 'يعني ما في مسابقة؟ … طيب مين بدّو يصوّتلي أنا إنّي أحلى بيّ بالحارة؟') +
+    clearReacts();
+    const t = tierOf(), T = TIERS[t];
+    const share = T.share(AR(st.score));
+    show(`<div class="card"><p class="stars">${'⭐'.repeat(T.stars)}${'☆'.repeat(3 - T.stars)}</p>
+      <div class="tier t${t}">${T.name}</div>
+      ${T.stamp ? `<div class="stampbox">${body('abu', 'angry')}<div class="stamp">📵 ممنوع من الإنترنت</div></div>` : ''}
+      <p class="sub" style="margin-top:10px">وعي العيلة: ${AR(st.score)} من ${AR(110)}</p><div class="meter"><i style="width:${Math.min(100, st.score / 110 * 100)}%"></i></div></div>` +
+      T.lines.map(([k, e, l]) => talk(k, e, l)).join('') +
       `<p class="sub">بطاقاتك (${AR(st.cards.length)} من ${AR(3)})</p>` + [0, 1, 2].map(n => st.cards.includes(n) ? info(n) : '').join('') +
-      btns([['📋 انسخ نتيجتك وتحدّى رفقاتك', , 'alt'], ['العب من جديد', , 'main']]) +
+      btns([['📋 انسخ نتيجتك وتحدّى رفقاتك', 'alt'], ['العب من جديد', 'main']]) +
       `<p class="note" id="copied">المرحلة ٢ قريباً 👀</p>`,
       [async () => {
         try { await navigator.clipboard.writeText(share); $('#copied').textContent = 'انسخت ✅ الصقها بالقروب'; }
@@ -326,7 +388,7 @@ function info(n) {
   const c = CARDS[n];
   return `<div class="info"><h3>🃏 ${c.t}</h3><p>${c.b}</p><a href="${c.u}" target="_blank" rel="noopener">المصدر: ${c.s}</a></div>`;
 }
-function render() { (screens[st.step] || screens.title)(); }
+function render() { if (st.step !== 'hunt') { clearInterval(timer); timer = null; } (screens[st.step] || screens.title)(); }
 
 window.claude?.hot?.snapshot?.(() => st);
 const start = data => { if (data && data.step && data.step !== 'hunt') st = Object.assign(S0(), data); render(); };
