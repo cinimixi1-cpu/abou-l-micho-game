@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أبو الميشو: كشف النصّاب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a family game, warm and funny, for kids and grown-ups
+   IDEA a Lebanese living room where the phone on the sofa is the game board
+   PICTURE the family's faces + a phone with a live chat you play on
+   COLOUR sunflower wall #FFC83D, ink #1B1712, tomato #E5432C, cobalt #2C5BE0
+   TYPE Lalezar for titles, Tajawal for everything else
+   LAYOUT one screen: top bar (level, hearts, score), stage, choices under it */
+:root{color-scheme:light;--wall:#FFC83D;--wall2:#F5B416;--ink:#1B1712;--tom:#E5432C;--cob:#2C5BE0;--ok:#17905F;--paper:#FFF8E6;--phone:#141414}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.55 Tajawal,"Noto Kufi Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);max-width:560px;margin:0 auto;padding:10px 16px 14px;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.035) 46px 48px)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.bar h1{font:400 24px/1.05 Lalezar,Tajawal,sans-serif;margin:0;flex:1}
+.bar h1 small{display:block;font:700 13px Tajawal,sans-serif;opacity:.75}
+.hearts{font-size:20px;letter-spacing:2px;white-space:nowrap}
+.pts{background:var(--ink);color:var(--wall);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.stage{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:6px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:16px;box-shadow:0 6px 0 var(--ink)}
+.title-art{display:flex;justify-content:center;gap:4px;margin:6px 0 2px}
+.title-art svg{width:min(22%,104px);height:auto}
+.big{font:400 clamp(38px,11vw,54px)/1.05 Lalezar,Tajawal,sans-serif;margin:6px 0;text-align:center}
+.sub{text-align:center;font-weight:700;margin:0 0 6px}
+.choices{display:grid;gap:10px}
+.btn{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 14px;font-weight:800;text-align:start;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--cob);outline-offset:3px}
+.btn.main{background:var(--tom);color:#fff;text-align:center;font-size:19px}
+.btn.alt{background:var(--cob);color:#fff;text-align:center}
+.note{font-size:13px;text-align:center;opacity:.75;margin:0}
+</style>
+<div class="app">
+  <header class="bar">
+    <h1>أبو الميشو<small id="lvl">المرحلة ١: صوّتلي بالمسابقة</small></h1>
+    <span class="hearts" id="hearts" aria-label="القلوب">❤️❤️❤️</span>
+    <span class="pts" id="pts">٠ وعي</span>
+  </header>
+  <main class="stage" id="stage" aria-live="polite"></main>
+</div>
+
+<style>
+.talk{display:flex;gap:10px;align-items:flex-end}
+.talk svg{width:74px;height:74px;flex:none}
+.bubble{background:#fff;border:3px solid var(--ink);border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:700;position:relative}
+.who{display:block;font:400 18px Lalezar,Tajawal,sans-serif;color:var(--tom)}
+.phone{background:var(--phone);border-radius:34px;padding:12px 10px 14px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+.screen{background:#fff;border-radius:24px;overflow:hidden;min-height:300px;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;font-size:13px;font-weight:800;padding:6px 16px;direction:ltr}
+.chathead{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid #eee}
+.chathead svg{width:38px;height:38px}
+.chathead b{font-size:16px}
+.chathead span{font-size:13px;opacity:.6;direction:ltr}
+.msgs{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.m{max-width:85%;padding:8px 12px;border-radius:18px;font-weight:600;font-size:16px;animation:pop .25s ease-out both}
+.m.them{background:#EFEFEF;align-self:flex-start;border-bottom-right-radius:4px}
+.m.me{background:var(--cob);color:#fff;align-self:flex-end;border-bottom-left-radius:4px}
+.m .link{color:var(--cob);text-decoration:underline;direction:ltr;display:inline-block}
+.sms{margin:8px;background:#222;color:#fff;border-radius:14px;padding:10px 12px;font-size:14px;animation:drop .35s ease-out both}
+.sms b{color:var(--wall)}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.seg{display:inline;border-radius:8px;padding:2px 4px;margin:1px;border:2px dashed #bbb;background:#fafafa;font-weight:700;cursor:pointer;line-height:2.1}
+.seg.hit{background:#FFE1DB;border:2px solid var(--tom);color:var(--tom)}
+.seg.miss{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.timer{height:12px;border:3px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.timer i{display:block;height:100%;background:var(--tom);transition:width .25s linear}
+.tips{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.tips li{background:#fff;border-inline-start:6px solid var(--tom);border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.chip{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:12px;font-weight:800;text-align:start;min-height:52px}
+.chip[aria-pressed=true]{background:var(--cob);color:#fff}
+.chip.good{background:var(--ok);color:#fff}
+.chip.bad{background:var(--tom);color:#fff;text-decoration:line-through}
+.fake{border:2px solid #ddd;border-radius:14px;margin:12px;padding:14px;text-align:center}
+.fake input{width:100%;font:16px Tajawal,sans-serif;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;direction:ltr}
+.alarm{background:var(--tom);color:#fff;border-radius:16px;padding:12px 14px;font-weight:800;border:3px solid var(--ink)}
+.info{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px}
+.info h3{font:400 21px/1.15 Lalezar,Tajawal,sans-serif;margin:0 0 4px;color:var(--cob)}
+.info p{margin:0 0 6px}
+.info a{font-size:14px;color:var(--ink);font-weight:700}
+.stars{font-size:46px;text-align:center;letter-spacing:6px;margin:0}
+.meter{height:20px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cob),var(--ok))}
+</style>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const S0 = () => ({ step: 'title', i: 0, hearts: 3, score: 0, cards: [], found: [], picks: [] });
+let st = S0();
+let timer = null;
+
+/* ---------- faces (simple v0.1 placeholders) ---------- */
+const SKIN = '#F2C39B', INK = '#1B1712';
+const head = extra => `<circle cx="50" cy="56" r="29" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
+  <circle cx="21" cy="58" r="6" fill="${SKIN}" stroke="${INK}" stroke-width="3"/><circle cx="79" cy="58" r="6" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
+  <circle cx="40" cy="54" r="3.6" fill="${INK}"/><circle cx="60" cy="54" r="3.6" fill="${INK}"/>
+  <circle cx="34" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/><circle cx="66" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/>${extra}`;
+const FACES = {
+  abu: head(`<path d="M27 42 Q30 30 38 33 M73 42 Q70 30 62 33" fill="none" stroke="#555" stroke-width="7" stroke-linecap="round"/>
+    <path d="M36 66 Q43 61 50 65 Q57 61 64 66 Q57 71 50 68 Q43 71 36 66Z" fill="#3B2A1E" stroke="${INK}" stroke-width="2"/>
+    <path d="M44 75 Q50 78 56 75" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
+  um: `<circle cx="50" cy="46" r="34" fill="#5A3020"/><circle cx="24" cy="40" r="12" fill="#5A3020"/><circle cx="76" cy="40" r="12" fill="#5A3020"/><circle cx="50" cy="20" r="14" fill="#5A3020"/>` +
+    head(`<path d="M41 70 Q50 77 59 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="68" r="3" fill="${'#E5432C'}"/><circle cx="79" cy="68" r="3" fill="#E5432C"/>`),
+  mishou: head(`<path d="M22 46 Q24 22 50 22 Q76 22 78 46 Z" fill="#E5432C" stroke="${INK}" stroke-width="3"/>
+    <rect x="70" y="40" width="22" height="8" rx="4" fill="#E5432C" stroke="${INK}" stroke-width="3"/>
+    <path d="M42 70 Q50 75 60 68" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
+  mimi: `<path d="M16 40 Q8 70 18 88 L28 60Z M84 40 Q92 70 82 88 L72 60Z" fill="#2B1B14"/>` +
+    head(`<path d="M22 50 Q26 24 50 24 Q74 24 78 50 Q64 36 50 40 Q36 36 22 50Z" fill="#2B1B14"/>
+    <circle cx="40" cy="54" r="8" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="60" cy="54" r="8" fill="none" stroke="${INK}" stroke-width="3"/>
+    <path d="M48 54 H52" stroke="${INK}" stroke-width="3"/><path d="M44 71 Q50 75 56 71" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
+  reem: `<path d="M18 50 Q14 90 30 92 L70 92 Q86 90 82 50 Q80 20 50 20 Q20 20 18 50Z" fill="#8A4B2A"/>` +
+    head(`<path d="M24 48 Q30 26 52 26 Q72 26 76 46 Q60 34 40 38 Q30 40 24 48Z" fill="#8A4B2A"/>
+    <path d="M42 70 Q50 76 58 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`)
+};
+const NAMES = { abu: 'أبو الميشو', um: 'أم الميشو', mishou: 'الميشو', mimi: 'ميمي', reem: 'ريم' };
+const face = k => `<svg viewBox="0 0 100 100" role="img" aria-label="${NAMES[k]}">${FACES[k]}</svg>`;
+
+/* ---------- content ---------- */
+const INTRO = [
+  ['mishou', 'يا عمّي شو هالحظ! بعتتلي ريم، رفيقتي بالجامعة، عالإنستا 😍'],
+  ['mimi', 'ريم؟ يلي ما بتسلّم عليك بالجامعة؟ شو بدها؟'],
+  ['mishou', 'مشتركة بمسابقة وبدها صوتي. يعني أنا مهم بحياتها.'],
+  ['um', 'صوّتلها يا ابني، ما تخلّي البنت تنحرج قدّام رفقاتها.'],
+  ['abu', 'أنا ما بصوّت لحدا… إلا للمنتخب، وبس يربح.'],
+  ['mimi', 'استنّى يا ميشو… قبل ما تكبس على شي، خلّيني شوف.'],
+];
+const HUNT = [
+  ['هاي كيفك 😍', 0],
+  ['عم شارك بمسابقة سفيرات لعرض أزياء', 0],
+  ['صوّتلي من هون: insta-vote-award.com', 1, 'الرابط مش موقع إنستغرام الرسمي'],
+  ['التصويت بيسكّر بعد ساعة!', 1, 'الاستعجال: بدّن ياك ما تلحّق تفكّر'],
+  ['رح يوصلك كود برسالة، ابعتلي ياه', 1, 'ما في مسابقة بتطلب منك كود تحقّق'],
+  ['وما تقول لحدا 🙈', 1, 'السرّية: لحتى ما حدا ينبّهك'],
+  ['إنت أحلى صاحب 🥰', 0],
+];
+const PROTECT = [
+  ['شغّل التحقّق بخطوتين عحسابك', 1],
+  ['خبّر رفقاتك إنو حساب ريم مسروق', 1],
+  ['بلّغ عالحساب المسروق', 1],
+  ['غيّر كلمة السر لـ 123456 لأنها سهلة تتذكّرها', 0],
+  ['ابعت الكود بس لرفقاتك المقرّبين', 0],
+  ['امحي الإنستا وروح نام', 0],
+];
+const CARDS = [
+  { t: 'النصّاب بيلبس وجّ رفيقك', b: 'رسالة «صوّتلي» بتجي عادةً من حساب بتعرفه: يا حساب حقيقي انسرق قبلك، يا حساب مزيّف بصوره.',
+    s: 'Bitdefender: Vote for Me Instagram scam', u: 'https://www.bitdefender.com/en-us/blog/hotforsecurity/vote-for-me-instagram-scam' },
+  { t: 'الكود هو مفتاح البيت', b: 'إذا بعتّ الكود، النصّاب بيأكّد إيميله هو على حسابك، وإنت بتصير كلمة السر تبعك ما تزبط.',
+    s: 'McAfee Labs: How scammers hijack your Instagram', u: 'https://www.mcafee.com/blogs/other-blogs/mcafee-labs/how-scammers-hijack-your-instagram/' },
+  { t: 'الدور جايي على رفقاتك', b: 'بس ياخد الحساب، بيبعت نفس الرسالة لكل الناس يلي عندك، وهيك بتكبر السلسلة.',
+    s: 'CERT.rs: Be careful with social media contests', u: 'https://cert.rs/en/obavestenje/1206-Oprezno-sa-takmi%C4%8Denjima-na-dru%C5%A1tvenim-mre%C5%BEama.html' },
+];
+
+/* ---------- helpers ---------- */
+const bar = () => {
+  $('#hearts').textContent = '❤️'.repeat(st.hearts) + '🤍'.repeat(3 - st.hearts);
+  $('#pts').textContent = AR(st.score) + ' وعي';
+};
+const talk = (k, text) => `<div class="talk">${face(k)}<div class="bubble"><span class="who">${NAMES[k]}</span>${text}</div></div>`;
+const phone = (inner, sub = 'reem.design__') => `<div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="chathead">${face('reem')}<div><b>ريم</b><br><span>${sub}</span></div></div>
+  ${inner}</div></div>`;
+const btns = list => `<div class="choices">${list.map((b, i) => `<button class="btn ${b[2] || ''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
+const show = (html, actions = []) => {
+  stage.innerHTML = html;
+  stage.scrollTop = 0;
+  stage.querySelectorAll('.choices .btn').forEach(el => el.addEventListener('click', () => actions[+el.dataset.i]()));
+  bar();
+};
+const go = (step, extra = {}) => { Object.assign(st, { step, i: 0 }, extra); render(); };
+const gain = n => { st.score = Math.max(0, st.score + n); };
+const card = n => { if (!st.cards.includes(n)) st.cards.push(n); };
+const lose = () => { st.hearts -= 1; };
+const msg = (who, html) => `<div class="m ${who}">${html}</div>`;
+const DM1 = msg('them', 'هاي 😍 كيفك؟ عم شارك بمسابقة سفيرات لبرنامج مؤثّرين، بليز صوّتلي؟ 🙏') +
+            msg('them', '<span class="link">insta-vote-award.com/reem</span>');
+
+/* ---------- screens ---------- */
+const screens = {
+  title() {
+    show(`<div class="card">
+      <div class="title-art">${face('mimi')}${face('mishou')}${face('um')}${face('abu')}</div>
+      <p class="big">كشف النصّاب</p>
+      <p class="sub">إنت هلّق محل الميشو. وصلته رسالة من رفيقته… بس هيّ فعلاً رفيقته؟</p>
+      <p class="note">كل قرار إلو نتيجة. عندك ٣ قلوب ❤️</p></div>` + btns([['يلّا نلعب', , 'main']]), [() => go('intro')]);
+  },
+  intro() {
+    const [k, t] = INTRO[st.i];
+    const last = st.i === INTRO.length - 1;
+    show(INTRO.slice(0, st.i + 1).map(([a, b]) => talk(a, b)).join('') + btns([[last ? 'شوف الرسالة 📱' : 'كمّل', , last ? 'main' : '']]),
+      [() => { if (last) go('dm1'); else { st.i++; render(); } }]);
+    stage.scrollTop = stage.scrollHeight;
+  },
+  dm1() {
+    show(phone(`<div class="msgs">${DM1}</div>`) + `<p class="sub">شو بتردّ؟</p>` + btns([
+      ['أكيد! هلّق بفوت عالرابط 👍'],
+      ['مبروك! بس أي مسابقة هيدي؟ 🤔'],
+      ['رح اتّصل فيكي عالتلفون نحكي 📞'],
+    ]), [
+      () => { lose(); go('failLink'); },
+      () => { gain(10); go('dm2'); },
+      () => { gain(20); go('dm2', { called: true }); },
+    ]);
+  },
+  failLink() {
+    show(phone(`<div class="fake"><b>سجّل دخولك لتصوّت لريم 🏆</b>
+        <input aria-label="اسم المستخدم" value="mishou.official" readonly><input aria-label="كلمة السر" value="••••••••" readonly></div>`, 'insta-vote-award.com') +
+      `<div class="alarm">🚨 هيدي صفحة مزيّفة! يلي بيكتب كلمة السر هون، عم يعطيها للنصّاب بإيدو.</div>` +
+      talk('mimi', 'شفت؟ الرابط شكله إنستغرام، بس مش إنستغرام. أي صفحة بتطلب كلمة السر لتصوّت، سكّرها فوراً.') +
+      btns(st.hearts > 0 ? [['ارجع وجرّب مرة تانية', , 'main']] : [['خلصت القلوب… من الأول', , 'main']]),
+      [() => st.hearts > 0 ? go('dm1') : go('title', S0())]);
+  },
+  dm2() {
+    const pre = st.called ? msg('me', 'رنّيت عليكي، ما رديتي 🤷‍♂️') : msg('me', 'مبروك! أي مسابقة هيدي؟');
+    show(phone(`<div class="msgs">${DM1}${pre}${msg('them', 'مسابقة سفيرات لعرض أزياء 💃 بس بسرعة بليز، التصويت بيسكّر بعد ساعة! وما تقول لحدا 🙈')}</div>`) +
+      talk('mimi', 'وقّف! بهالرسائل في علامات بتفضح النصّاب. تعا نلقطها.') +
+      btns([['يلّا اكشف العلامات 🔍', , 'main']]), [() => go('hunt', { found: [], miss: 0 })]);
+  },
+  hunt() {
+    let left = 25;
+    const done = () => { clearInterval(timer); timer = null; card(0); go('huntDone'); };
+    show(`<div class="card"><p class="sub">كبس على كل جملة مشبوهة قبل ما يخلص الوقت ⏱</p>
+      <div class="timer"><i id="tbar" style="width:100%"></i></div>
+      <p id="hcount" class="note">لقيت ${AR(0)} من ${AR(4)}</p>
+      <div class="msgs" style="padding:8px 0 0">${msg('them', HUNT.map((h, i) => `<button class="seg" data-h="${i}">${h[0]}</button>`).join(' '))}</div></div>
+      <ul class="tips" id="tips"></ul>`);
+    stage.querySelectorAll('.seg').forEach(el => el.addEventListener('click', () => {
+      const h = HUNT[+el.dataset.h];
+      if (el.classList.contains('hit')) return;
+      if (h[1]) {
+        el.classList.add('hit'); st.found.push(+el.dataset.h); gain(10); bar();
+        $('#tips').insertAdjacentHTML('beforeend', `<li>✔ ${h[2]}</li>`);
+        $('#hcount').textContent = `لقيت ${AR(st.found.length)} من ${AR(4)}`;
+        if (st.found.length === 4) setTimeout(done, 900);
+      } else {
+        el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); left = Math.max(0, left - 3);
+      }
+    }));
+    clearInterval(timer);
+    timer = setInterval(() => {
+      left -= 0.25;
+      const b = $('#tbar'); if (b) b.style.width = Math.max(0, left / 25 * 100) + '%';
+      if (left <= 0) done();
+    }, 250);
+  },
+  huntDone() {
+    const n = st.found.length;
+    show(`<div class="card"><p class="big">${AR(n)} / ${AR(4)}</p><p class="sub">${n === 4 ? 'عين صقر! 🦅' : 'مش بطّال… بس النصّاب أسرع منك 😅'}</p>
+      <ul class="tips">${HUNT.filter(h => h[1]).map(h => `<li>${h[2]}</li>`).join('')}</ul></div>` +
+      info(0) + btns([['كمّل 📱', , 'main']]), [() => go('code')]);
+  },
+  code() {
+    show(phone(`<div class="sms">💬 <b>رمز التحقّق: 482 913</b><br>ما تشارك هالرمز مع حدا.</div>
+      <div class="msgs">${msg('them', 'وصلك الكود؟ ابعتلي ياه بسرعة لأكّد صوتك 🙏🙏')}</div>`) + `<p class="sub">شو بتعمل؟</p>` + btns([
+      ['ببعتلها الكود: 482913'],
+      ['ما ببعت شي، وبعمل بلوك'],
+      ['بتّصل بريم عرقمها يلي بعرفه 📞'],
+    ]), [
+      () => { lose(); go('failCode'); },
+      () => { gain(10); go('verify'); },
+      () => { gain(20); go('verify'); },
+    ]);
+  },
+  failCode() {
+    card(1);
+    show(`<div class="alarm">⏱ بعد ٣٠ ثانية: الإيميل يلي عحسابك تغيّر… كلمة السر ما عادت تزبط… ورفقاتك عم يوصلهن «صوّتلي» منك 😱</div>` +
+      talk('mishou', 'شو؟! أنا صرت النصّاب؟') + info(1) +
+      btns(st.hearts > 0 ? [['ارجع وجرّب مرة تانية', , 'main']] : [['خلصت القلوب… من الأول', , 'main']]),
+      [() => st.hearts > 0 ? go('code') : go('title', S0())]);
+  },
+  verify() {
+    card(1);
+    show(`<div class="phone"><div class="screen" style="align-items:center;justify-content:center;gap:10px;padding:20px;background:#1E2A44;color:#fff">
+      <div style="width:110px">${face('reem')}</div><b style="font-size:22px">ريم 📞</b><span style="opacity:.8">عالخط…</span></div></div>` +
+      talk('reem', 'شو؟ أنا ما بعتلك شي! حسابي انسرق مبارح، وعم بحاول رجّعه 😭') +
+      info(1) + btns([['شو لازم أعمل هلّق؟', , 'main']]), [() => go('protect', { picks: [] })]);
+  },
+  protect() {
+    show(`<div class="card"><p class="sub">اختار ٣ خطوات صح لتحمي حالك ورفقاتك 🛡</p>
+      <div class="chips">${PROTECT.map((p, i) => `<button class="chip" data-p="${i}" aria-pressed="${st.picks.includes(i)}">${p[0]}</button>`).join('')}</div></div>` +
+      btns([['أكّد اختياري', , 'main']]), [() => {
+        if (st.picks.length !== 3) { $('#pnote').textContent = 'اختار ٣ بالضبط'; return; }
+        st.picks.forEach(i => gain(PROTECT[i][1] ? 10 : -5));
+        stage.querySelectorAll('.chip').forEach(c => c.classList.add(PROTECT[+c.dataset.p][1] ? 'good' : (st.picks.includes(+c.dataset.p) ? 'bad' : 'x')));
+        card(2); bar();
+        setTimeout(() => go('end'), 1400);
+      }]);
+    stage.insertAdjacentHTML('beforeend', '<p class="note" id="pnote">اختار ٣</p>');
+    stage.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+      const i = +c.dataset.p;
+      st.picks = st.picks.includes(i) ? st.picks.filter(x => x !== i) : st.picks.concat(i).slice(-3);
+      stage.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', st.picks.includes(+x.dataset.p)));
+      $('#pnote').textContent = `اخترت ${AR(st.picks.length)} من ${AR(3)}`;
+    }));
+  },
+  end() {
+    const stars = st.hearts === 3 && st.score >= 100 ? 3 : st.hearts >= 2 ? 2 : 1;
+    const share = `كشفت نصّاب «صوّتلي بالمسابقة» بلعبة أبو الميشو 😎 وجبت ${'⭐'.repeat(stars)} و${AR(st.score)} نقطة وعي. قدّك؟`;
+    show(`<div class="card"><p class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
+      <p class="big" style="font-size:36px">خلصت المرحلة!</p>
+      <p class="sub">وعي العيلة</p><div class="meter"><i style="width:${Math.min(100, st.score / 130 * 100)}%"></i></div></div>` +
+      talk('mimi', 'يعني القاعدة: لا رابط، لا كود، ولا سرّية. وإذا شكّيت، اتّصل بالشخص نفسه.') +
+      talk('abu', 'يعني ما في مسابقة؟ … طيب مين بدّو يصوّتلي أنا إنّي أحلى بيّ بالحارة؟') +
+      `<p class="sub">بطاقاتك (${AR(st.cards.length)} من ${AR(3)})</p>` + [0, 1, 2].map(n => st.cards.includes(n) ? info(n) : '').join('') +
+      btns([['📋 انسخ نتيجتك وتحدّى رفقاتك', , 'alt'], ['العب من جديد', , 'main']]) +
+      `<p class="note" id="copied">المرحلة ٢ قريباً 👀</p>`,
+      [async () => {
+        try { await navigator.clipboard.writeText(share); $('#copied').textContent = 'انسخت ✅ الصقها بالقروب'; }
+        catch { $('#copied').textContent = share; }
+      }, () => go('title', S0())]);
+  },
+};
+function info(n) {
+  const c = CARDS[n];
+  return `<div class="info"><h3>🃏 ${c.t}</h3><p>${c.b}</p><a href="${c.u}" target="_blank" rel="noopener">المصدر: ${c.s}</a></div>`;
+}
+function render() { (screens[st.step] || screens.title)(); }
+
+window.claude?.hot?.snapshot?.(() => st);
+const start = data => { if (data && data.step && data.step !== 'hunt') st = Object.assign(S0(), data); render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
