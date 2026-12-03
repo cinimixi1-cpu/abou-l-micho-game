@@ -31,8 +31,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pts{background:var(--ink);color:var(--wall);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
 .stage{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:6px}
 .card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:16px;box-shadow:0 6px 0 var(--ink)}
-.title-art{display:flex;justify-content:center;gap:4px;margin:6px 0 2px}
-.title-art svg{width:min(22%,104px);height:auto}
+.family{display:flex;justify-content:center;align-items:flex-end;gap:2px;height:clamp(170px,46vw,230px);margin:4px 0 2px}
+.family img{height:100%;width:auto;max-width:27%;object-fit:contain;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18))}
+.family img.um{height:95%}.family img.mishou{height:91%}.family img.mimi{height:68%}
+.av{display:block;border-radius:50%;background:var(--paper);border:3px solid var(--ink);object-fit:cover}
 .big{font:400 clamp(38px,11vw,54px)/1.05 Lalezar,Tajawal,sans-serif;margin:6px 0;text-align:center}
 .sub{text-align:center;font-weight:700;margin:0 0 6px}
 .choices{display:grid;gap:10px}
@@ -54,14 +56,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .talk{display:flex;gap:10px;align-items:flex-end}
-.talk svg{width:74px;height:74px;flex:none}
+.talk svg,.talk .av{width:74px;height:74px;flex:none}
 .bubble{background:#fff;border:3px solid var(--ink);border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:700;position:relative}
 .who{display:block;font:400 18px Lalezar,Tajawal,sans-serif;color:var(--tom)}
 .phone{background:var(--phone);border-radius:34px;padding:12px 10px 14px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
 .screen{background:#fff;border-radius:24px;overflow:hidden;min-height:300px;display:flex;flex-direction:column}
 .status{display:flex;justify-content:space-between;font-size:13px;font-weight:800;padding:6px 16px;direction:ltr}
 .chathead{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid #eee}
-.chathead svg{width:38px;height:38px}
+.chathead svg,.chathead .av{width:38px;height:38px}
 .chathead b{font-size:16px}
 .chathead span{font-size:13px;opacity:.6;direction:ltr}
 .msgs{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -114,25 +116,16 @@ const head = extra => `<circle cx="50" cy="56" r="29" fill="${SKIN}" stroke="${I
   <circle cx="40" cy="54" r="3.6" fill="${INK}"/><circle cx="60" cy="54" r="3.6" fill="${INK}"/>
   <circle cx="34" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/><circle cx="66" cy="65" r="4.5" fill="#F39C8B" opacity=".7"/>${extra}`;
 const FACES = {
-  abu: head(`<path d="M27 42 Q30 30 38 33 M73 42 Q70 30 62 33" fill="none" stroke="#555" stroke-width="7" stroke-linecap="round"/>
-    <path d="M36 66 Q43 61 50 65 Q57 61 64 66 Q57 71 50 68 Q43 71 36 66Z" fill="#3B2A1E" stroke="${INK}" stroke-width="2"/>
-    <path d="M44 75 Q50 78 56 75" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
-  um: `<circle cx="50" cy="46" r="34" fill="#5A3020"/><circle cx="24" cy="40" r="12" fill="#5A3020"/><circle cx="76" cy="40" r="12" fill="#5A3020"/><circle cx="50" cy="20" r="14" fill="#5A3020"/>` +
-    head(`<path d="M41 70 Q50 77 59 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="21" cy="68" r="3" fill="${'#E5432C'}"/><circle cx="79" cy="68" r="3" fill="#E5432C"/>`),
-  mishou: head(`<path d="M22 46 Q24 22 50 22 Q76 22 78 46 Z" fill="#E5432C" stroke="${INK}" stroke-width="3"/>
-    <rect x="70" y="40" width="22" height="8" rx="4" fill="#E5432C" stroke="${INK}" stroke-width="3"/>
-    <path d="M42 70 Q50 75 60 68" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
-  mimi: `<path d="M16 40 Q8 70 18 88 L28 60Z M84 40 Q92 70 82 88 L72 60Z" fill="#2B1B14"/>` +
-    head(`<path d="M22 50 Q26 24 50 24 Q74 24 78 50 Q64 36 50 40 Q36 36 22 50Z" fill="#2B1B14"/>
-    <circle cx="40" cy="54" r="8" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="60" cy="54" r="8" fill="none" stroke="${INK}" stroke-width="3"/>
-    <path d="M48 54 H52" stroke="${INK}" stroke-width="3"/><path d="M44 71 Q50 75 56 71" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
   reem: `<path d="M18 50 Q14 90 30 92 L70 92 Q86 90 82 50 Q80 20 50 20 Q20 20 18 50Z" fill="#8A4B2A"/>` +
     head(`<path d="M24 48 Q30 26 52 26 Q72 26 76 46 Q60 34 40 38 Q30 40 24 48Z" fill="#8A4B2A"/>
     <path d="M42 70 Q50 76 58 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`)
 };
 const NAMES = { abu: 'أبو الميشو', um: 'أم الميشو', mishou: 'الميشو', mimi: 'ميمي', reem: 'ريم' };
-const face = k => `<svg viewBox="0 0 100 100" role="img" aria-label="${NAMES[k]}">${FACES[k]}</svg>`;
+const REAL = ['abu', 'um', 'mishou', 'mimi'];
+const face = k => REAL.includes(k)
+  ? `<img class="av" src="img/${k}-head.webp" alt="${NAMES[k]}" width="240" height="240">`
+  : `<svg viewBox="0 0 100 100" role="img" aria-label="${NAMES[k]}">${FACES[k]}</svg>`;
+const body = k => `<img class="${k}" src="img/${k}.webp" alt="${NAMES[k]}">`;
 
 /* ---------- content ---------- */
 const INTRO = [
@@ -198,7 +191,7 @@ const DM1 = msg('them', 'هاي 😍 كيفك؟ عم شارك بمسابقة س�
 const screens = {
   title() {
     show(`<div class="card">
-      <div class="title-art">${face('mimi')}${face('mishou')}${face('um')}${face('abu')}</div>
+      <div class="family">${body('mimi')}${body('mishou')}${body('um')}${body('abu')}</div>
       <p class="big">كشف النصّاب</p>
       <p class="sub">إنت هلّق محل الميشو. وصلته رسالة من رفيقته… بس هيّ فعلاً رفيقته؟</p>
       <p class="note">كل قرار إلو نتيجة. عندك ٣ قلوب ❤️</p></div>` + btns([['يلّا نلعب', , 'main']]), [() => go('intro')]);
