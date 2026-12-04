@@ -8,3 +8,4 @@
 - **v0.2.1** — روابط YouTube وInstagram وFacebook، ورابط اللعبة برسالة التحدّي
 
 The whole game is `index.html` (no build step). It is served with GitHub Pages.
+- **v0.3** — شاشة «اختار الحلقة»، والمرحلة ٢: «النشرة الجوية» (صح ولا خرافة، خمّن ساعة المغيب، حرّك الأرض)، والنجوم بتنحفظ عالتلفون

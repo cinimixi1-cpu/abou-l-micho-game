@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أبو الميشو: كشف النصّاب</title>
+<title>تحدّي أبو الميشو</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +47,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <div class="app">
   <header class="bar">
-    <h1>أبو الميشو<small id="lvl">المرحلة ١: صوّتلي بالمسابقة</small></h1>
+    <button class="home" id="home" aria-label="الحلقات">🏠</button>
+    <h1>أبو الميشو<small id="lvl">اختار الحلقة</small></h1>
     <span class="hearts" id="hearts" aria-label="القلوب">❤️❤️❤️</span>
     <span class="pts" id="pts">٠ وعي</span>
   </header>
@@ -127,13 +128,54 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stamp{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);border:6px solid #D0021B;color:#D0021B;background:rgba(255,248,230,.85);border-radius:14px;padding:6px 16px;font:400 clamp(26px,8vw,38px)/1.1 Lalezar,Tajawal,sans-serif;white-space:nowrap;animation:slam .5s .4s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes slam{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}}
 </style>
+<style>
+.home{width:44px;height:44px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);font-size:20px;flex:none;box-shadow:0 3px 0 var(--ink)}
+.home[hidden]{display:none}
+.menu-t{font:400 clamp(34px,10vw,48px)/1.05 Lalezar,Tajawal,sans-serif;text-align:center;margin:4px 0 0}
+.lv{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:start;border:3px solid var(--ink);border-radius:20px;background:#fff;padding:12px;box-shadow:0 5px 0 var(--ink)}
+.lv:focus-visible{outline:3px solid var(--cob);outline-offset:3px}
+.lv .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:34px;border:3px solid var(--ink)}
+.lv b{display:block;font:400 22px/1.15 Lalezar,Tajawal,sans-serif}
+.lv small{display:block;font-weight:700;opacity:.75}
+.lv .st{font-size:15px;white-space:nowrap;letter-spacing:1px}
+.lv .new{display:inline-block;background:var(--tom);color:#fff;border-radius:99px;padding:0 8px;font:800 13px Tajawal,sans-serif;margin-inline-start:6px;vertical-align:middle}
+.studio{background:linear-gradient(#173A7A,#0C1F45);color:#fff;border:3px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 6px 0 var(--ink)}
+.studio .top{display:flex;align-items:center;gap:8px;padding:8px 12px;font:400 20px Lalezar,Tajawal,sans-serif}
+.studio .live{background:var(--tom);border-radius:6px;padding:0 8px;font-size:16px}
+.desk{display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:6px 10px 0}
+.desk figure{margin:0;text-align:center}
+.desk img{width:clamp(64px,20vw,92px);height:auto;display:block;margin:0 auto -4px;border-radius:50%;border:3px solid #fff;background:var(--paper)}
+.desk figcaption{background:#fff;color:var(--ink);border-radius:8px;padding:0 8px;font-weight:800;font-size:13px;white-space:nowrap;position:relative}
+.desk .mid img{width:clamp(78px,24vw,108px)}
+.ticker{background:var(--wall);color:var(--ink);font-weight:800;white-space:nowrap;overflow:hidden;border-top:3px solid var(--ink);margin-top:10px}
+.ticker span{display:block;padding:4px 12px;overflow:hidden;text-overflow:ellipsis}
+.claim{font:400 clamp(22px,6.4vw,28px)/1.3 Lalezar,Tajawal,sans-serif;margin:0}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .btn{text-align:center;font-size:20px}
+.tf .yes{background:var(--ok);color:#fff}.tf .no{background:var(--tom);color:#fff}
+.verdict{text-align:center;font:400 30px Lalezar,Tajawal,sans-serif;border-radius:16px;border:3px solid var(--ink);padding:6px;color:#fff}
+.verdict.ok{background:var(--ok)}.verdict.bad{background:var(--tom)}
+.qn{font-weight:800;opacity:.75;margin:0}
+.clock{font:400 clamp(46px,14vw,64px)/1 Lalezar,Tajawal,sans-serif;text-align:center;margin:6px 0;direction:ltr}
+input[type=range]{width:100%;height:44px;accent-color:var(--tom)}
+.scale{display:flex;justify-content:space-between;font-weight:800;font-size:14px;direction:ltr}
+.orbit{position:relative;height:220px;background:radial-gradient(circle at 50% 50%,#1D2F66,#0B1433);border-radius:18px;border:3px solid var(--ink);overflow:hidden}
+.orbit svg{position:absolute;inset:0;width:100%;height:100%}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.readout div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 10px}
+.readout b{display:block;font:400 22px/1.2 Lalezar,Tajawal,sans-serif}
+.readout small{font-weight:700;opacity:.75}
+.mon{text-align:center;font:400 26px Lalezar,Tajawal,sans-serif;margin:0}
+.task{background:var(--ink);color:var(--wall);border-radius:14px;padding:8px 12px;font-weight:800;text-align:center;margin:0}
+.stamp.cert{border-color:#1D4E9E;color:#1D4E9E;font-size:clamp(22px,6.5vw,32px)}
+</style>
 <script>
 {
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-const S0 = () => ({ step: 'title', i: 0, hearts: 3, score: 0, cards: [], found: [], picks: [] });
-let st = S0();
+const S0 = (lvl = null) => ({ step: lvl ? LEVELS[lvl].start : 'menu', lvl, i: 0, hearts: 3, score: 0, cards: [], found: [], picks: [], q: 0, tasks: [] });
+let st;
 let timer = null;
 
 /* ---------- characters ---------- */
@@ -149,10 +191,9 @@ const head = (k, e = 'neutral') => `img/h/${k}-${e}.webp`;
 const face = (k, e = 'neutral') => k === 'reem' ? REEM
   : `<img class="av" src="${head(k, e)}" alt="${NAMES[k]}" width="220" height="220">`;
 const body = (k, e = 'laugh') => `<img class="${k}" src="img/b/${k}-${e}.webp" alt="${NAMES[k]}">`;
-// warm the cache so expressions swap instantly
 ['abu', 'um', 'mishou', 'mimi'].forEach(k => ['laugh', 'angry', 'surp', 'proud', 'sly', 'disgust', 'awkward', 'talkm', 'sad'].forEach(e => { const i = new Image(); i.src = head(k, e); }));
 
-/* ---------- content ---------- */
+/* ================= LEVEL: scam (صوّتلي بالمسابقة) ================= */
 const INTRO = [
   ['mishou', 'laugh', 'يا عمّي شو هالحظ! بعتتلي ريم، رفيقتي بالجامعة، عالإنستا 😍'],
   ['mimi', 'sly', 'ريم؟ يلي ما بتسلّم عليك بالجامعة؟ شو بدها؟'],
@@ -170,7 +211,6 @@ const HUNT = [
   ['وما تقول لحدا 🙈', 1, 'السرّية: لحتى ما حدا ينبّهك'],
   ['إنت أحلى صاحب 🥰', 0],
 ];
-// [text, correct, reaction when picked]
 const PROTECT = [
   ['شغّل التحقّق بخطوتين عحسابك', 1],
   ['خبّر رفقاتك إنو حساب ريم مسروق', 1],
@@ -179,7 +219,7 @@ const PROTECT = [
   ['ابعت الكود بس لرفقاتك المقرّبين', 0, ['um', 'angry', '💢', 'ولا لأقرب الناس! الكود ما بينعطى لحدا.']],
   ['امحي الإنستا وروح نام', 0, ['abu', 'sly', '😴', 'حلّ عبقري… بس بكرا بترجع بتنزّله.']],
 ];
-const CARDS = [
+const SCAM_CARDS = [
   { t: 'النصّاب بيلبس وجّ رفيقك', b: 'رسالة «صوّتلي» بتجي عادةً من حساب بتعرفه: يا حساب حقيقي انسرق قبلك، يا حساب مزيّف بصوره.',
     s: 'Bitdefender: Vote for Me Instagram scam', u: 'https://www.bitdefender.com/en-us/blog/hotforsecurity/vote-for-me-instagram-scam' },
   { t: 'الكود هو مفتاح البيت', b: 'إذا بعتّ الكود، النصّاب بيأكّد إيميله هو على حسابك، وإنت بتصير كلمة السر تبعك ما تزبط.',
@@ -187,8 +227,8 @@ const CARDS = [
   { t: 'الدور جايي على رفقاتك', b: 'بس ياخد الحساب، بيبعت نفس الرسالة لكل الناس يلي عندك، وهيك بتكبر السلسلة.',
     s: 'CERT.rs: Be careful with social media contests', u: 'https://cert.rs/en/obavestenje/1206-Oprezno-sa-takmi%C4%8Denjima-na-dru%C5%A1tvenim-mre%C5%BEama.html' },
 ];
-const TIERS = [
-  { name: 'صيدة سهلة 🐟', stars: 1, stamp: true, lines: [
+const SCAM_TIERS = [
+  { name: 'صيدة سهلة 🐟', stars: 1, lines: [
       ['um', 'sad', 'يا تقبرني، النصّاب بعتلك رسالة شكر.'],
       ['mimi', 'sly', 'لو المسابقة على مين بينضحك عليه أسرع، كنت ربحت المرتبة الأولى.'],
       ['mishou', 'awkward', 'خلص، بعيد اللعبة… بس قبل، حدا بيعرف شو كانت كلمة السر تبعي؟'],
@@ -205,7 +245,80 @@ const TIERS = [
       ['abu', 'laugh', 'يعني ما في مسابقة؟ … طيب مين بدّو يصوّتلي إنّي أحلى بيّ بالحارة؟'] ],
     share: s => `أنا «ما بينضحك عليّ 😎» بلعبة أبو الميشو: ${s} نقطة وعي ⭐⭐⭐ قدّك؟` },
 ];
+
+/* ================= LEVEL: weather (النشرة الجوية) ================= */
+const W_INTRO = [
+  ['mishou', 'talkm', 'مسا الخير، معكن نشرة أخبار الميشو. الخبر العاجل: الشمس عم تفلّ عالأربعة ونص!'],
+  ['abu', 'proud', 'أنا بقلّك ليش. بالشتي الشمس بتبرد، وبتفوت تنام بكّير… متلي.'],
+  ['mimi', 'disgust', 'بابا، الشمس لا بتبرد ولا بتنام. خلّي المشاهد يحكم.'],
+  ['um', 'talkm', 'ألو؟ اتصال من البيت… بس قولولي، شعّل الصوبيا هلّق ولا بعد النشرة؟'],
+  ['mishou', 'sly', 'الليلة إنت مدقّق المعلومات. بيطلع كلام، وإنت بتقرّر: صح ولا خرافة؟'],
+];
+// [speaker, expression, claim, isTrue, Mimi's explanation, card to unlock]
+const W_QUIZ = [
+  ['abu', 'proud', 'بالشتي الأرض بتبعد عن الشمس، لهيك بنبرد.', false,
+    'بالعكس! الأرض بتكون أقرب شي للشمس بأول كانون التاني، أقرب بشي ٥ مليون كيلومتر من تمّوز.', 0],
+  ['abu', 'talkm', 'أقصر نهار بالسنة هوّي ٢١ كانون الأول.', true,
+    'صح! ببيروت هالنهار فيه ٩ ساعات و٥٣ دقيقة ضو بس.'],
+  ['abu', 'sly', 'وأكيد أبكر غروب للشمس بيكون بأقصر نهار.', false,
+    'لأ! أبكر غروب بيجي قبل أقصر نهار بشي أسبوعين، وأوخر شروق بيجي بعده بأول كانون التاني.', 1],
+  ['mimi', 'talkm', 'الفصول بتصير لأن الأرض مايلة شي ٢٣ درجة ونص.', true,
+    'صح! الميلان بيخلّي شمس الشتي توصلنا مايلة وواطية، فبيقصر النهار وبتضعف حرارتها.'],
+  ['abu', 'laugh', 'بأستراليا هلّق كمان عم يبردوا ويشعلوا الصوبيا.', false,
+    'عندن صيفية! ٢١ كانون الأول أطول نهار عندن، بسيدني شي ١٤ ساعة ونص ضو.'],
+  ['abu', 'proud', 'بما إنو ٢١ كانون أقصر نهار، يعني هوّي أبرد يوم بالسنة.', false,
+    'لأ! البرد الأقوى بيجي بعدو بفترة، لأن الأرض والبحر بياخدوا وقت ليبردوا.'],
+];
+const W_CARDS = [
+  { t: 'الأرض أقرب للشمس بالشتي', b: 'كل سنة بأول كانون التاني، بعد أقصر نهار بأسبوعين، الأرض بتوصل لأقرب نقطة من الشمس. يعني البرد مش من البعد.',
+    s: 'EarthSky: Earth comes closest to the sun in early January', u: 'https://earthsky.org/tonight/earth-comes-closest-to-sun-every-year-in-early-january/' },
+  { t: 'أبكر غروب مش بأقصر نهار', b: 'ببيروت، أبكر غروب بالسنة بيكون حوالي ٥ كانون الأول عالـ٤:٣٠، وأقصر نهار بـ٢١ كانون الأول.',
+    s: 'sunrisesunset.io: Beirut sunrise & sunset', u: 'https://sunrisesunset.io/lb/beirut/ra-s-bayrut/' },
+  { t: 'الميلان هوّي السبب', b: 'الأرض مايلة شي ٢٣ درجة ونص. بكانون الأول، القطب الشمالي مايل بعيد عن الشمس، فعنّا شتي وعند أستراليا صيف.',
+    s: 'In-The-Sky.org: December solstice', u: 'https://in-the-sky.org/news.php?id=20261221_07_100' },
+];
+const W_TIERS = [
+  { name: 'خبير أرصاد شعبي 🧓', stars: 1, lines: [
+      ['abu', 'proud', 'أخيراً حدا بيفهمني! من بكرا بتقدّم النشرة معي.'],
+      ['mimi', 'disgust', 'يا ربي… صاروا تنين.'],
+      ['mishou', 'awkward', 'انقطع البث… لأسباب تقنية.'] ],
+    share: s => `طلعت «خبير أرصاد شعبي 🧓» بنشرة أبو الميشو الجوية… يعني بصدّق إنو الشمس بتبرد 😅 جرّب إنت` },
+  { name: 'غيمة وشمسة ⛅', stars: 2, lines: [
+      ['mimi', 'talkm', 'نص معلوماتك صح ونصها شتي.'],
+      ['um', 'laugh', 'متل طقسنا، ما بتعرف شو بدّو يصير.'],
+      ['abu', 'awkward', 'طيب… قسمناها بالنص.'] ],
+    share: s => `جبت «غيمة وشمسة ⛅» بنشرة أبو الميشو الجوية، ${s} نقطة. فيك تعمل أحسن؟` },
+  { name: 'عالِم فلك 🔭', stars: 3, lines: [
+      ['mimi', 'proud', 'أخيراً حدا بيحكي علم بهالبيت!'],
+      ['mishou', 'laugh', 'بكرا بتقدّم النشرة بدالي.'],
+      ['abu', 'surp', 'إذا الأرض أقرب للشمس هلّق… ليش ما حدا قلّي قبل ما إشتري الصوبيا؟'] ],
+    share: s => `طلعت «عالِم فلك 🔭» بنشرة أبو الميشو الجوية: ${s} نقطة ⭐⭐⭐ قدّك؟` },
+];
+const MONTHS = ['كانون التاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تمّوز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين التاني', 'كانون الأول'];
+const MDAY = [3, 46, 74, 105, 135, 172, 196, 227, 258, 288, 319, 355]; // day of year used for each month
+const LAT = 33.9 * Math.PI / 180;
+const dayLen = n => { // hours of daylight in Beirut (approx.)
+  const dec = -23.44 * Math.PI / 180 * Math.cos(2 * Math.PI / 365 * (n + 10));
+  const h0 = Math.acos(Math.min(1, Math.max(-1, -Math.tan(LAT) * Math.tan(dec))));
+  return 2 * h0 * 180 / Math.PI / 15 + 0.13;
+};
+const sunDist = n => 149.6 * (1 - 0.0167 * Math.cos(2 * Math.PI * (n - 3) / 365)); // million km
+const hm = h => { let H = Math.floor(h), M = Math.round((h - H) * 60); if (M === 60) { H++; M = 0; } return `${AR(H)} ${H > 10 ? 'ساعة' : 'ساعات'} و${AR(M)} دقيقة`; };
+
+/* ================= levels ================= */
+const LEVELS = {
+  weather: { title: 'النشرة الجوية', sub: 'ليش بتعتم عالأربعة ونص؟', icon: '📺', color: '#173A7A', start: 'wIntro', max: 110,
+    cards: W_CARDS, tiers: W_TIERS, stamp: ['abu', 'proud', '📜 خبير أرصاد شعبي', 'cert'] },
+  scam: { title: 'صوّتلي بالمسابقة', sub: 'نصب الإنستغرام', icon: '📱', color: '#E5432C', start: 'intro', max: 110,
+    cards: SCAM_CARDS, tiers: SCAM_TIERS, stamp: ['abu', 'angry', '📵 ممنوع من الإنترنت', ''] },
+};
+const ORDER = ['weather', 'scam']; // newest first
+const NEWEST = ORDER[0];
+const L = () => LEVELS[st.lvl];
 const tierOf = () => st.hearts === 3 && st.score >= 90 ? 2 : (st.score < 50 || st.hearts <= 1) ? 0 : 1;
+const STORE = 'aboulmicho-stars';
+const getStars = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+const saveStars = (lvl, n) => { try { const s = getStars(); if (!(s[lvl] >= n)) { s[lvl] = n; localStorage.setItem(STORE, JSON.stringify(s)); } } catch {} };
 
 const GAME_URL = 'https://cinimixi1-cpu.github.io/abou-l-micho-game/';
 const SOCIAL = [
@@ -217,8 +330,12 @@ const follow = () => `<div class="card follow"><p class="sub">تابع عيلة 
   <div class="soc">${SOCIAL.map(([c, n, u, i]) => `<a class="${c}" href="${u}" target="_blank" rel="noopener">${i}${n}</a>`).join('')}</div>
   <a class="watch" href="${SOCIAL[0][2]}" target="_blank" rel="noopener">▶️ شوف حلقات أبو الميشو</a></div>`;
 const miniLinks = () => `<p class="mini">${SOCIAL.map(([c, n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p>`;
+
 /* ---------- helpers ---------- */
 const bar = () => {
+  const inLevel = !!st.lvl;
+  $('#hearts').hidden = !inLevel; $('#pts').hidden = !inLevel; $('#home').hidden = !inLevel;
+  $('#lvl').textContent = inLevel ? `${L().icon} ${L().title}` : 'اختار الحلقة';
   $('#hearts').textContent = '❤️'.repeat(Math.max(0, st.hearts)) + '🤍'.repeat(3 - Math.max(0, st.hearts));
   $('#pts').textContent = AR(st.score) + ' وعي';
 };
@@ -227,7 +344,7 @@ const phone = (inner, sub = 'reem.design__') => `<div class="phone"><div class="
   <div class="status"><span>9:41</span><span>📶 🔋</span></div>
   <div class="chathead">${face('reem')}<div><b>ريم</b><br><span>${sub}</span></div></div>
   ${inner}</div></div>`;
-const btns = list => `<div class="choices">${list.map((b, i) => `<button class="btn ${b[1] || ''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
+const btns = (list, cls = '') => `<div class="choices ${cls}">${list.map((b, i) => `<button class="btn ${b[1] || ''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
 const show = (html, actions = []) => {
   stage.innerHTML = html;
   stage.scrollTop = 0;
@@ -235,14 +352,23 @@ const show = (html, actions = []) => {
   bar();
 };
 const go = (step, extra = {}) => { Object.assign(st, { step, i: 0 }, extra); render(); };
+const startLevel = lvl => { clearReacts(); st = S0(lvl); render(); };
+const toMenu = () => { clearReacts(); st = S0(); render(); };
 const gain = n => { st.score = Math.max(0, st.score + n); };
 const card = n => { if (!st.cards.includes(n)) st.cards.push(n); };
-const lose = () => { st.hearts -= 1; };
+const lose = () => { st.hearts = Math.max(0, st.hearts - 1); };
 const msg = (who, html) => `<div class="m ${who}">${html}</div>`;
-const retry = to => btns(st.hearts > 0 ? [['ارجع وجرّب مرة تانية', 'main']] : [['خلصت القلوب… من الأول', 'main']]);
-const retryGo = to => () => st.hearts > 0 ? go(to) : go('title', S0());
+const retry = () => btns(st.hearts > 0 ? [['ارجع وجرّب مرة تانية', 'main']] : [['خلصت القلوب… من الأول', 'main']]);
+const retryGo = to => () => st.hearts > 0 ? go(to) : startLevel(st.lvl);
 const DM1 = msg('them', 'هاي 😍 كيفك؟ عم شارك بمسابقة سفيرات لبرنامج مؤثّرين، بليز صوّتلي؟ 🙏') +
             msg('them', '<span class="link">insta-vote-award.com/reem</span>');
+const studio = (inner = '') => `<div class="studio"><div class="top"><span class="live">🔴 مباشر</span> نشرة أخبار الميشو</div>
+  <div class="desk">
+    <figure><img src="${head('abu', inner === 'abu' ? 'talkm' : 'neutral')}" alt=""><figcaption>خبير شعبي</figcaption></figure>
+    <figure class="mid"><img src="${head('mishou', 'talkm')}" alt=""><figcaption>المذيع</figcaption></figure>
+    <figure><img src="${head('mimi', inner === 'mimi' ? 'talkm' : 'neutral')}" alt=""><figcaption>الخبيرة</figcaption></figure>
+  </div>
+  <div class="ticker" aria-hidden="true"><span>⚡ عاجل: الشمس عم تفلّ عالأربعة ونص… والخبرا مختلفين</span></div></div>`;
 
 /* ---------- reaction stickers ---------- */
 let rq = [], rBusy = false, rTimer = null;
@@ -264,13 +390,20 @@ const clearReacts = () => { rq = []; clearTimeout(rTimer); const o = document.qu
 
 /* ---------- screens ---------- */
 const screens = {
-  title() {
+  menu() {
+    const stars = getStars();
     show(`<div class="card">
       <div class="family">${body('mimi')}${body('mishou')}${body('um')}${body('abu')}</div>
-      <p class="big">كشف النصّاب</p>
-      <p class="sub">إنت هلّق محل الميشو. وصلته رسالة من رفيقته… بس هيّ فعلاً رفيقته؟</p>
-      <p class="note">كل قرار إلو نتيجة. عندك ٣ قلوب ❤️</p></div>` + btns([['يلّا نلعب', 'main']]) + miniLinks(), [() => go('intro')]);
+      <p class="menu-t">تحدّي أبو الميشو</p>
+      <p class="sub">كل حلقة إلها مرحلة. شوف الحلقة، وجرّب حالك 👇</p></div>
+      <div class="choices">${ORDER.map(k => { const v = LEVELS[k], n = stars[k] || 0;
+        return `<button class="lv" data-l="${k}"><span class="ic" style="background:${v.color}">${v.icon}</span>
+          <span><b>${v.title}${k === NEWEST ? '<span class="new">جديد 🔥</span>' : ''}</b><small>${v.sub}</small></span>
+          <span class="st" aria-label="${n} نجوم">${'⭐'.repeat(n)}${'☆'.repeat(3 - n)}</span></button>`; }).join('')}</div>` + miniLinks());
+    stage.querySelectorAll('.lv').forEach(b => b.addEventListener('click', () => startLevel(b.dataset.l)));
   },
+
+  /* ----- scam level ----- */
   intro() {
     const last = st.i === INTRO.length - 1;
     show(INTRO.slice(0, st.i + 1).map(([k, e, t]) => talk(k, e, t)).join('') + btns([[last ? 'شوف الرسالة 📱' : 'كمّل', last ? 'main' : '']]),
@@ -386,32 +519,172 @@ const screens = {
       $('#pnote').textContent = `اخترت ${AR(st.picks.length)} من ${AR(3)}`;
     }));
   },
+
+  /* ----- weather level ----- */
+  wIntro() {
+    const last = st.i === W_INTRO.length - 1;
+    show(studio() + W_INTRO.slice(0, st.i + 1).map(([k, e, t]) => talk(k, e, t)).join('') +
+      btns([[last ? 'يلّا نبلّش التدقيق 🔍' : 'كمّل', last ? 'main' : '']]),
+      [() => { if (last) go('wQuiz', { q: 0 }); else { st.i++; render(); } }]);
+    stage.scrollTop = stage.scrollHeight;
+  },
+  wQuiz() {
+    const [k, e, claim] = W_QUIZ[st.q];
+    let left = 7;
+    show(studio(k) + `<div class="card"><p class="qn">الخبر ${AR(st.q + 1)} من ${AR(W_QUIZ.length)} · ${NAMES[k]} بيقول:</p>
+      <div class="talk">${face(k, e)}<p class="claim">«${claim}»</p></div>
+      <div class="timer" style="margin-top:10px"><i id="tbar" style="width:100%"></i></div></div>` +
+      btns([['✅ صح', 'yes'], ['❌ خرافة', 'no']], 'tf'), [() => answer(true), () => answer(false)]);
+    clearInterval(timer);
+    timer = setInterval(() => {
+      left -= 0.25;
+      const b = $('#tbar'); if (b) b.style.width = Math.max(0, left / 7 * 100) + '%';
+      if (left <= 0) answer(null);
+    }, 250);
+  },
+  wExplain() {
+    const [, , claim, truth, why] = W_QUIZ[st.q];
+    const ok = st.lastOk;
+    const lastQ = st.q === W_QUIZ.length - 1;
+    const out = false; // the weather quiz always plays to the end, so even a bad run reaches its ending
+    show(`<div class="verdict ${ok ? 'ok' : 'bad'}">${ok ? '👌 جوابك صح' : st.timedOut ? '⏱ خلص الوقت' : '🙈 جوابك غلط'}</div>
+      <p class="sub" style="margin:0">الجواب: ${truth ? '✅ صح' : '❌ خرافة'}</p>
+      <div class="card"><p class="qn">«${claim}»</p></div>` + talk('mimi', 'talkm', why) +
+      (W_QUIZ[st.q][5] !== undefined ? info(W_QUIZ[st.q][5]) : '') +
+      (out ? `<div class="alarm">📡 انقطع البث! خلصت القلوب.</div>` + btns([['من أول النشرة', 'main']])
+           : btns([[lastQ ? 'كمّل للفقرة الجاية 🌇' : 'الخبر التالي 📰', 'main']])),
+      [() => out ? startLevel('weather') : lastQ ? go('wGuess', { guess: 1020 }) : go('wQuiz', { q: st.q + 1 })]);
+  },
+  wGuess() {
+    const fmt = v => `${AR(Math.floor(v / 60) - 12)}:${AR(String(v % 60).padStart(2, '0'))}`;
+    show(studio('mimi') + `<div class="card"><p class="sub">🌇 خمّن ساعة المغيب</p>
+      <p class="qn" style="text-align:center">ببيروت، أبكر غروب للشمس بالسنة كلها… عأي ساعة؟</p>
+      <p class="clock" id="clk">${fmt(st.guess)}</p>
+      <input type="range" id="gs" min="930" max="1080" step="5" value="${st.guess}" aria-label="ساعة المغيب">
+      <div class="scale"><span>٣:٣٠</span><span>٦:٠٠</span></div></div>` + btns([['هيدا جوابي 👇', 'main']]),
+      [() => {
+        const diff = Math.abs(st.guess - 990);
+        const pts = diff <= 5 ? 20 : diff <= 15 ? 15 : diff <= 30 ? 10 : diff <= 60 ? 5 : 0;
+        gain(pts); card(1);
+        if (pts >= 15) react('mimi', 'proud', '🎯', `بالظبط تقريباً! ${AR(pts)} نقطة.`);
+        else if (pts >= 5) react('mishou', 'sly', '🤏', `قريب… ${AR(pts)} نقاط.`);
+        else react('abu', 'laugh', '😂', 'أكيد خمّنت متلي! الشمس بتنام بكّير يا حبيبي.', true);
+        go('wGuessDone');
+      }]);
+    const gs = $('#gs');
+    gs.addEventListener('input', () => { st.guess = +gs.value; $('#clk').textContent = fmt(st.guess); });
+  },
+  wGuessDone() {
+    show(`<div class="card"><p class="sub">جوابك: <b>${AR(Math.floor(st.guess / 60) - 12)}:${AR(String(st.guess % 60).padStart(2, '0'))}</b> · الجواب: <b>٤:٣٠</b></p></div>` +
+      talk('mimi', 'talkm', 'أبكر غروب ببيروت بيكون حوالي ٥ كانون الأول، والشمس بتغيب عالأربعة ونص. وبعدها بيصير الغروب يتأخّر شوي شوي، حتى قبل أقصر نهار!') +
+      info(1) + btns([['آخر فقرة: حرّك الأرض 🌍', 'main']]), [() => go('wOrbit', { m: 6, tasks: [], miss: 0 })]);
+  },
+  wOrbit() {
+    const TASKS = [
+      ['لاقي الشهر يلي فيه أقصر نهار ببيروت', 11, 'إيه! كانون الأول: أقصر نهار بالسنة.'],
+      ['لاقي الشهر يلي فيه الأرض أقرب شي للشمس', 0, 'إيه! كانون التاني: أقرب شي للشمس… وبعدنا بالشتي!'],
+    ];
+    const t = TASKS[st.tasks.length];
+    show(`<div class="orbit"><svg id="orb" role="img" aria-label="الأرض حول الشمس"></svg></div>
+      <p class="mon" id="mon"></p>
+      <input type="range" id="ms" min="0" max="11" step="1" value="${st.m}" aria-label="الشهر">
+      <div class="readout"><div><small>طول النهار ببيروت</small><b id="dl"></b></div><div><small>بُعد الأرض عن الشمس</small><b id="ds"></b></div></div>
+      <p class="note">الأرقام تقريبية</p>
+      <p class="task">${t ? `مهمّة ${AR(st.tasks.length + 1)} من ${AR(2)}: ${t[0]}` : ''}</p>` + btns([['هون! 👆', 'main']]),
+      [() => {
+        if (st.m === t[1]) {
+          gain(st.miss ? 5 : 15); st.tasks.push(1); st.miss = 0; bar();
+          react('mimi', 'proud', '🌍', t[2]);
+          if (st.tasks.length === 2) { card(2); go('wOrbitDone'); } else render();
+        } else {
+          st.miss++;
+          react('abu', 'sly', '🙈', 'قريب… بس لأ. حرّك كمان شوي.', true);
+        }
+      }]);
+    const ms = $('#ms');
+    const draw = () => {
+      const svg = $('#orb'); if (!svg) return;
+      const W = svg.clientWidth, H = svg.clientHeight, cx = W / 2, cy = H / 2;
+      const rx = Math.min(W * 0.4, 170), ry = Math.min(H * 0.34, 72);
+      const n = MDAY[st.m];
+      const th = 2 * Math.PI * (n - 3) / 365;           // 0 = perihelion (Jan) on the right
+      const ex = cx + rx * Math.cos(th), ey = cy - ry * Math.sin(th);
+      const sx = cx + rx * 0.16, sy = cy;               // sun nearer the January side
+      const ang = Math.atan2(sy - ey, sx - ex) * 180 / Math.PI;
+      svg.innerHTML = `
+        <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#ffffff55" stroke-width="2" stroke-dasharray="4 6"/>
+        <circle cx="${sx}" cy="${sy}" r="30" fill="#FFC83D33"/><circle cx="${sx}" cy="${sy}" r="20" fill="#FFC83D" stroke="#F5B416" stroke-width="3"/>
+        <line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#FFC83D" stroke-width="2" opacity=".5"/>
+        <g transform="translate(${ex},${ey})">
+          <circle r="15" fill="#2C8BE0" stroke="#fff" stroke-width="2"/>
+          <path d="M0 -15 A15 15 0 0 1 0 15 Z" fill="#0B1433" opacity=".6" transform="rotate(${ang + 180})"/>
+          <line x1="-6" y1="19" x2="6" y2="-19" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="2.5" cy="-8" r="3" fill="#E5432C"/>
+        </g>
+        <text x="${W - 10}" y="20" fill="#fff" font-size="13" font-weight="800" text-anchor="end">الشمس ☀</text>`;
+      $('#mon').textContent = MONTHS[st.m];
+      $('#dl').textContent = hm(dayLen(n));
+      $('#ds').textContent = `${AR(sunDist(n).toFixed(1))} مليون كلم`;
+    };
+    ms.addEventListener('input', () => { st.m = +ms.value; draw(); });
+    const svgEl = $('#orb'); const ro = new ResizeObserver(draw); ro.observe(svgEl);
+  },
+  wOrbitDone() {
+    show(`<div class="card"><p class="sub">شفت؟ بكانون الأول وكانون التاني الأرض <b>أقرب</b> شي للشمس، وبعدنا بالشتي 🥶</p></div>` +
+      talk('mimi', 'talkm', 'يعني مش البعد يلي بيعمل الشتي، الميلان هوّي السبب. بالشتي، شمالنا مايل بعيد عن الشمس، فالشمس بتوصلنا مايلة والنهار بيقصر.') +
+      talk('abu', 'awkward', 'طيب… بس أنا بعدني بقول الشمس بتنعس بكّير.') +
+      info(2) + btns([['شوف النتيجة 🏆', 'main']]), [() => go('end')]);
+  },
+
+  /* ----- shared ending ----- */
   end() {
     clearReacts();
-    const t = tierOf(), T = TIERS[t];
+    const lv = L(), t = tierOf(), T = lv.tiers[t];
+    saveStars(st.lvl, T.stars);
     const share = T.share(AR(st.score)) + '\n🎮 ' + GAME_URL;
+    const [sk, se, stext, scls] = lv.stamp;
     show(`<div class="card"><p class="stars">${'⭐'.repeat(T.stars)}${'☆'.repeat(3 - T.stars)}</p>
       <div class="tier t${t}">${T.name}</div>
-      ${T.stamp ? `<div class="stampbox">${body('abu', 'angry')}<div class="stamp">📵 ممنوع من الإنترنت</div></div>` : ''}
-      <p class="sub" style="margin-top:10px">وعي العيلة: ${AR(st.score)} من ${AR(110)}</p><div class="meter"><i style="width:${Math.min(100, st.score / 110 * 100)}%"></i></div></div>` +
+      ${t === 0 ? `<div class="stampbox">${body(sk, se)}<div class="stamp ${scls}">${stext}</div></div>` : ''}
+      <p class="sub" style="margin-top:10px">وعي العيلة: ${AR(st.score)} من ${AR(lv.max)}</p><div class="meter"><i style="width:${Math.min(100, st.score / lv.max * 100)}%"></i></div></div>` +
       T.lines.map(([k, e, l]) => talk(k, e, l)).join('') +
-      btns([['📋 انسخ نتيجتك وتحدّى رفقاتك', 'alt'], ['العب من جديد', 'main']]) +
-      `<p class="note" id="copied">المرحلة ٢ قريباً 👀</p>` + follow() +
-      `<p class="sub">بطاقاتك (${AR(st.cards.length)} من ${AR(3)})</p>` + [0, 1, 2].map(n => st.cards.includes(n) ? info(n) : '').join(''),
+      btns([['📋 انسخ نتيجتك وتحدّى رفقاتك', 'alt'], ['العب هالحلقة من جديد', 'main'], ['🏠 الحلقات التانية']]) +
+      `<p class="note" id="copied">مع كل حلقة جديدة، مرحلة جديدة 👀</p>` + follow() +
+      `<p class="sub">بطاقاتك (${AR(st.cards.length)} من ${AR(lv.cards.length)})</p>` + lv.cards.map((c, n) => st.cards.includes(n) ? info(n) : '').join(''),
       [async () => {
         try { await navigator.clipboard.writeText(share); $('#copied').textContent = 'انسخت ✅ الصقها بالقروب'; }
         catch { $('#copied').textContent = share; }
-      }, () => go('title', S0())]);
+      }, () => startLevel(st.lvl), toMenu]);
   },
 };
+function answer(said) {
+  if (st.step !== 'wQuiz') return;
+  clearInterval(timer); timer = null;
+  const q = W_QUIZ[st.q];
+  const ok = said === q[3];
+  if (q[5] !== undefined) card(q[5]);
+  if (ok) {
+    gain(10);
+    if (st.q === 1) react('abu', 'laugh', '😎', 'شفتو؟ مرّة بالسنة بصيب!');
+    else react('mimi', 'proud', '⭐', 'برافو! هيدا علم مش حكي قهوة.');
+  } else {
+    lose();
+    if (said === null) react('mishou', 'awkward', '⏱', 'المشاهدين ناطرين… والوقت خلص!', true);
+    else if (q[0] === 'abu') react('abu', 'laugh', '😂', 'شفتي يا ميمي؟ المشاهد معي!', true);
+    else react('mimi', 'disgust', '🤦‍♀️', 'لا يا حبيبي، هيدي كانت صح!', true);
+  }
+  go('wExplain', { lastOk: ok, timedOut: said === null });
+}
 function info(n) {
-  const c = CARDS[n];
+  const c = L().cards[n];
   return `<div class="info"><h3>🃏 ${c.t}</h3><p>${c.b}</p><a href="${c.u}" target="_blank" rel="noopener">المصدر: ${c.s}</a></div>`;
 }
-function render() { if (st.step !== 'hunt') { clearInterval(timer); timer = null; } (screens[st.step] || screens.title)(); }
+const TIMED = ['hunt', 'wQuiz'];
+function render() { if (!TIMED.includes(st.step)) { clearInterval(timer); timer = null; } (screens[st.step] || screens.menu)(); }
+$('#home').addEventListener('click', toMenu);
 
 window.claude?.hot?.snapshot?.(() => st);
-const start = data => { if (data && data.step && data.step !== 'hunt') st = Object.assign(S0(), data); render(); };
+const start = data => { st = S0(); if (data && data.step && !TIMED.includes(data.step) && (data.lvl === null || LEVELS[data.lvl])) st = Object.assign(S0(data.lvl), data); render(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
